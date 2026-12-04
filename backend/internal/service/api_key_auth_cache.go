@@ -26,6 +26,10 @@ type APIKeyAuthSnapshot struct {
 	RateLimit5h float64 `json:"rate_limit_5h"`
 	RateLimit1d float64 `json:"rate_limit_1d"`
 	RateLimit7d float64 `json:"rate_limit_7d"`
+	// GroupSwitchModel 分组自动切换写入的模型覆盖值；非空时网关强制替换请求模型。
+	GroupSwitchModel string `json:"group_switch_model,omitempty"`
+	// GroupSwitchSourceGroupID 自动切换前的原始分组 ID；会话级切换时新会话首请求路由回该分组。
+	GroupSwitchSourceGroupID *int64 `json:"group_switch_source_group_id,omitempty"`
 }
 
 // APIKeyAuthUserSnapshot 用户快照
@@ -148,6 +152,12 @@ type APIKeyAuthGroupSnapshot struct {
 
 	// RequirePrivacySet 由 OpenAI 选号从 ctx 分组读取，与 GetByKeyForAuth 投影同步。
 	RequirePrivacySet bool `json:"require_privacy_set"`
+	// 分组自动切换：计费成功路径经 RecordGroupAutoSwitch 读取认证分组的 AutoSwitchRule，
+	// 与 GetByKeyForAuth 投影同步，漏字段会让规则静默失效。
+	AutoSwitchEnabled       bool   `json:"auto_switch_enabled"`
+	AutoSwitchAfterRequests int    `json:"auto_switch_after_requests"`
+	AutoSwitchTargetGroupID *int64 `json:"auto_switch_target_group_id,omitempty"`
+	AutoSwitchTargetModel   string `json:"auto_switch_target_model,omitempty"`
 }
 
 // APIKeyAuthCacheEntry 缓存条目，支持负缓存

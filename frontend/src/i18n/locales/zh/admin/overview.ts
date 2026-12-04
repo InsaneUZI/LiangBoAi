@@ -1147,6 +1147,24 @@ export default {
         bufferRangeError: '安全缓冲应在 0 到 99.99 之间',
         sumTooHigh: '最低毛利率与安全缓冲之和必须小于 100%，否则将排除全部账号'
       },
+      autoSwitch: {
+        enable: '启用分组自动切换',
+        enabledHint:
+          '当 API Key 在本分组累计成功请求达到设定次数后，系统自动把该 Key 切到目标分组并保持。仅统计成功请求，失败与重试不计数；普通用户在密钥列表里不感知该操作。',
+        disabledHint: '关闭后 Key 会一直停留在当前分组，不会自动切换。',
+        afterRequests: '成功请求次数',
+        afterRequestsHint:
+          '按 API Key 维度累计，达到该值后切换；例如填 5 表示第 5 次成功请求后切走',
+        targetGroup: '目标分组',
+        targetGroupHint:
+          '仅可选启用中的标准分组；切组时会自动补齐该用户的目标分组授权，避免切后请求被拒绝',
+        noTarget: '请选择目标分组',
+        targetModel: '目标模型',
+        targetModelHint:
+          '可选。填写后切换生效时会把请求模型强制替换为该模型（例如 deepseek-v4-pro）；留空则只切换分组、保持客户端原本请求的模型',
+        invalidAfterRequests: '成功请求次数必须是大于 0 的整数',
+        targetRequired: '开启自动切换后必须选择目标分组'
+      },
       modelAllowlist: {
         title: '模型白名单',
         hint: '开启后，不在白名单中的模型会被拒绝（404 model_not_found），模型列表接口也只展示白名单内的模型。条目支持精确模型 ID 与任意位置的 * 通配（如 gpt-*-codex）。注意：Claude Code 会用 haiku 系小模型做标题/摘要等探测，/messages/count_tokens 同样受白名单控制，请一并勾选所需的小模型。',

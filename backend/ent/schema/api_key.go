@@ -102,6 +102,24 @@ func (APIKey) Fields() []ent.Field {
 			SchemaType(map[string]string{dialect.Postgres: "decimal(20,8)"}).
 			Default(0).
 			Comment("Used amount in USD for the current 7d window"),
+		// ========== 分组自动切换计数 ==========
+		// 计数按 API Key 维度，记录当前分组上累计的成功请求数；
+		// group_switch_count_group_id 保存计数所属分组，分组变化后计数自动从 1 重新开始。
+		field.Int("group_switch_count").
+			Default(0).
+			Comment("当前分组上累计的成功请求数（用于自动切换分组）"),
+		field.Int64("group_switch_count_group_id").
+			Optional().
+			Nillable().
+			Comment("自动切换计数所属的分组 ID"),
+		field.String("group_switch_model").
+			Default("").
+			Comment("自动切换后写入的模型覆盖值；非空时网关强制用它替换请求模型"),
+		field.Int64("group_switch_source_group_id").
+			Optional().
+			Nillable().
+			Comment("自动切换前的原始分组 ID；会话级切换时新会话首请求路由回该分组"),
+
 		// Window start times
 		field.Time("window_5h_start").
 			Optional().

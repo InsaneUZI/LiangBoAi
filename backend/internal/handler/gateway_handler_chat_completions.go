@@ -76,6 +76,12 @@ func (h *GatewayHandler) ChatCompletions(c *gin.Context) {
 		return
 	}
 	reqModel := modelResult.String()
+		// group auto-switch target model
+		if overrideBody, overrideModel, displayModel, changed := service.ApplyGroupSwitchModelOverride(apiKey, body); changed {
+			body = overrideBody
+			service.InstallGroupSwitchDisplayWriter(c, displayModel, overrideModel)
+			reqModel = overrideModel
+		}
 	bindRequestedReasoningEffort(c, body, reqModel)
 	ensureCompositeTargetPlatform(c, apiKey, reqModel)
 	if !compositeTargetPlatformResolved(c, apiKey, reqModel) {
@@ -360,6 +366,7 @@ func (h *GatewayHandler) ChatCompletions(c *gin.Context) {
 					IPAddress:          clientIP,
 					RequestPayloadHash: requestPayloadHash,
 					APIKeyService:      h.apiKeyService,
+					CyberBlocked:       false,
 					SessionID:          sessionID,
 					ChannelUsageFields: channelUsageFields,
 				}); err != nil {

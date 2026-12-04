@@ -214,6 +214,10 @@ type CreateGroupRequest struct {
 	ProfitControlEnabled            bool                          `json:"profit_control_enabled"`
 	ProfitMinMargin                 *float64                      `json:"profit_min_margin"`
 	ProfitSafetyBuffer              *float64                      `json:"profit_safety_buffer"`
+	AutoSwitchEnabled               bool                          `json:"auto_switch_enabled"`
+	AutoSwitchAfterRequests         int                           `json:"auto_switch_after_requests"`
+	AutoSwitchTargetGroupID         *int64                        `json:"auto_switch_target_group_id"`
+	AutoSwitchTargetModel           string                        `json:"auto_switch_target_model"`
 	ImagePrice1K                    *float64                      `json:"image_price_1k"`
 	ImagePrice2K                    *float64                      `json:"image_price_2k"`
 	ImagePrice4K                    *float64                      `json:"image_price_4k"`
@@ -292,6 +296,10 @@ type UpdateGroupRequest struct {
 	ProfitControlEnabled            *bool                         `json:"profit_control_enabled"`
 	ProfitMinMargin                 *float64                      `json:"profit_min_margin"`
 	ProfitSafetyBuffer              *float64                      `json:"profit_safety_buffer"`
+	AutoSwitchEnabled               *bool                         `json:"auto_switch_enabled"`
+	AutoSwitchAfterRequests         *int                          `json:"auto_switch_after_requests"`
+	AutoSwitchTargetGroupID         *int64                        `json:"auto_switch_target_group_id"`
+	AutoSwitchTargetModel           *string                       `json:"auto_switch_target_model"`
 	ImagePrice1K                    *float64                      `json:"image_price_1k"`
 	ImagePrice2K                    *float64                      `json:"image_price_2k"`
 	ImagePrice4K                    *float64                      `json:"image_price_4k"`
@@ -734,6 +742,10 @@ func (h *GroupHandler) Create(c *gin.Context) {
 		MaxReasoningEffortOverLimit:     req.MaxReasoningEffortOverLimit,
 		ReasoningEffortMappings:         req.ReasoningEffortMappings,
 		CopyAccountsFromGroupIDs:        req.CopyAccountsFromGroupIDs,
+		AutoSwitchEnabled:               req.AutoSwitchEnabled,
+		AutoSwitchAfterRequests:         req.AutoSwitchAfterRequests,
+		AutoSwitchTargetGroupID:         req.AutoSwitchTargetGroupID,
+		AutoSwitchTargetModel:           req.AutoSwitchTargetModel,
 	})
 	if err != nil {
 		response.ErrorFrom(c, err)
@@ -883,6 +895,10 @@ func (h *GroupHandler) Update(c *gin.Context) {
 		MaxReasoningEffortOverLimit:     req.MaxReasoningEffortOverLimit,
 		ReasoningEffortMappings:         req.ReasoningEffortMappings,
 		CopyAccountsFromGroupIDs:        req.CopyAccountsFromGroupIDs,
+		AutoSwitchEnabled:               req.AutoSwitchEnabled,
+		AutoSwitchAfterRequests:         req.AutoSwitchAfterRequests,
+		AutoSwitchTargetGroupID:         req.AutoSwitchTargetGroupID,
+		AutoSwitchTargetModel:           req.AutoSwitchTargetModel,
 	})
 	if err != nil {
 		response.ErrorFrom(c, err)

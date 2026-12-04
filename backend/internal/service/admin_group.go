@@ -527,6 +527,14 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 		}
 	}
 
+	// 自动切换分组（管理员配置，用户不可感知）
+	autoSwitchEnabled, autoSwitchAfterRequests, autoSwitchTargetGroupID, autoSwitchTargetModel, err := s.normalizeAutoSwitchConfig(
+		ctx, 0, input.AutoSwitchEnabled, input.AutoSwitchAfterRequests, input.AutoSwitchTargetGroupID, input.AutoSwitchTargetModel,
+	)
+	if err != nil {
+		return nil, err
+	}
+
 	// MCPXMLInject：默认为 true，仅当显式传入 false 时关闭
 	mcpXMLInject := true
 	if input.MCPXMLInject != nil {
@@ -606,6 +614,10 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 		ProfitControlEnabled:            profitControlEnabled,
 		ProfitMinMargin:                 profitMinMargin,
 		ProfitSafetyBuffer:              profitSafetyBuffer,
+		AutoSwitchEnabled:               autoSwitchEnabled,
+		AutoSwitchAfterRequests:         autoSwitchAfterRequests,
+		AutoSwitchTargetGroupID:         autoSwitchTargetGroupID,
+		AutoSwitchTargetModel:           autoSwitchTargetModel,
 		ImagePrice1K:                    imagePrice1K,
 		ImagePrice2K:                    imagePrice2K,
 		ImagePrice4K:                    imagePrice4K,
@@ -767,6 +779,54 @@ func (s *adminServiceImpl) validateFallbackGroupOnInvalidRequest(ctx context.Con
 		return fmt.Errorf("fallback group cannot have invalid request fallback configured")
 	}
 	return nil
+}
+
+// normalizeAutoSwitchConfig 归一化并校验分组的自动切换配置。
+//
+// 关闭时保留已配置的阈值/目标分组（便于再次启用），只清洗明显非法的值；
+// 开启时要求阈值 > 0、目标分组存在且未停用、且不能指向自身。
+// 目标分组允许与当前分组平台不同：例如 GPT 分组用满次数后切到 deepseek 分组
+// 正是这个功能的主要用法，是否可用由管理员自行判断。
+func (s *adminServiceImpl) normalizeAutoSwitchConfig(ctx context.Context, currentGroupID int64, enabled bool, afterRequests int, targetID *int64, targetModel string) (bool, int, *int64, string, error) {
+	targetModel = strings.TrimSpace(targetModel)
+	if len(targetModel) > 128 {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "目标模型名称过长，最多 128 个字符")
+	}
+	if !enabled {
+		if afterRequests < 0 {
+			afterRequests = 0
+		}
+		if targetID != nil && *targetID <= 0 {
+			targetID = nil
+		}
+		return false, afterRequests, targetID, targetModel, nil
+	}
+
+	if afterRequests <= 0 {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "开启自动切换分组时，成功请求次数必须大于 0")
+	}
+	if targetID == nil || *targetID <= 0 {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "开启自动切换分组时，必须选择目标分组")
+	}
+	if currentGroupID > 0 && *targetID == currentGroupID {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "目标分组不能是当前分组自身")
+	}
+
+	target, err := s.groupRepo.GetByIDLite(ctx, *targetID)
+	if err != nil {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "目标分组不存在")
+	}
+	if !target.IsActive() {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "目标分组已停用，无法作为自动切换目标")
+	}
+	if target.IsSubscriptionType() {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "目标分组不能是订阅类型分组：自动切换不会替用户建立订阅")
+	}
+	// 目标分组开启了模型白名单时，必须确认指定模型确实可用，否则切换后请求会被白名单拦截。
+	if targetModel != "" && target.ModelAllowlistEnabled() && !target.ModelAllowlist.Allows(targetModel) {
+		return false, 0, nil, "", infraerrors.BadRequest("INVALID_AUTO_SWITCH_CONFIG", "目标模型不在目标分组的模型白名单内")
+	}
+	return true, afterRequests, targetID, targetModel, nil
 }
 
 func (s *adminServiceImpl) UpdateGroup(ctx context.Context, id int64, input *UpdateGroupInput) (*Group, error) {
@@ -994,6 +1054,37 @@ func (s *adminServiceImpl) UpdateGroup(ctx context.Context, id int64, input *Upd
 		}
 	}
 	group.FallbackGroupIDOnInvalidRequest = fallbackOnInvalidRequest
+
+	// 自动切换分组（管理员配置，用户不可感知）：nil 表示不修改该字段。
+	// 只在本次显式携带相关字段时才重新校验，避免目标分组被删后阻塞其他无关更新。
+	if input.AutoSwitchEnabled != nil || input.AutoSwitchAfterRequests != nil || input.AutoSwitchTargetGroupID != nil || input.AutoSwitchTargetModel != nil {
+		if input.AutoSwitchEnabled != nil {
+			group.AutoSwitchEnabled = *input.AutoSwitchEnabled
+		}
+		if input.AutoSwitchAfterRequests != nil {
+			group.AutoSwitchAfterRequests = *input.AutoSwitchAfterRequests
+		}
+		if input.AutoSwitchTargetGroupID != nil {
+			if *input.AutoSwitchTargetGroupID > 0 {
+				group.AutoSwitchTargetGroupID = input.AutoSwitchTargetGroupID
+			} else {
+				group.AutoSwitchTargetGroupID = nil
+			}
+		}
+		if input.AutoSwitchTargetModel != nil {
+			group.AutoSwitchTargetModel = strings.TrimSpace(*input.AutoSwitchTargetModel)
+		}
+		autoSwitchEnabled, autoSwitchAfterRequests, autoSwitchTargetGroupID, autoSwitchTargetModel, err := s.normalizeAutoSwitchConfig(
+			ctx, id, group.AutoSwitchEnabled, group.AutoSwitchAfterRequests, group.AutoSwitchTargetGroupID, group.AutoSwitchTargetModel,
+		)
+		if err != nil {
+			return nil, err
+		}
+		group.AutoSwitchEnabled = autoSwitchEnabled
+		group.AutoSwitchAfterRequests = autoSwitchAfterRequests
+		group.AutoSwitchTargetGroupID = autoSwitchTargetGroupID
+		group.AutoSwitchTargetModel = autoSwitchTargetModel
+	}
 
 	// 模型路由配置
 	if input.ModelRouting != nil {

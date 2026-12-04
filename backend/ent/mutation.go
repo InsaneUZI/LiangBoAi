@@ -108,51 +108,58 @@ const (
 // APIKeyMutation represents an operation that mutates the APIKey nodes in the graph.
 type APIKeyMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *int64
-	created_at         *time.Time
-	updated_at         *time.Time
-	deleted_at         *time.Time
-	key                *string
-	name               *string
-	status             *string
-	last_used_at       *time.Time
-	ip_whitelist       *[]string
-	appendip_whitelist []string
-	ip_blacklist       *[]string
-	appendip_blacklist []string
-	quota              *float64
-	addquota           *float64
-	quota_used         *float64
-	addquota_used      *float64
-	expires_at         *time.Time
-	rate_limit_5h      *float64
-	addrate_limit_5h   *float64
-	rate_limit_1d      *float64
-	addrate_limit_1d   *float64
-	rate_limit_7d      *float64
-	addrate_limit_7d   *float64
-	usage_5h           *float64
-	addusage_5h        *float64
-	usage_1d           *float64
-	addusage_1d        *float64
-	usage_7d           *float64
-	addusage_7d        *float64
-	window_5h_start    *time.Time
-	window_1d_start    *time.Time
-	window_7d_start    *time.Time
-	clearedFields      map[string]struct{}
-	user               *int64
-	cleareduser        bool
-	group              *int64
-	clearedgroup       bool
-	usage_logs         map[int64]struct{}
-	removedusage_logs  map[int64]struct{}
-	clearedusage_logs  bool
-	done               bool
-	oldValue           func(context.Context) (*APIKey, error)
-	predicates         []predicate.APIKey
+	op                              Op
+	typ                             string
+	id                              *int64
+	created_at                      *time.Time
+	updated_at                      *time.Time
+	deleted_at                      *time.Time
+	key                             *string
+	name                            *string
+	status                          *string
+	last_used_at                    *time.Time
+	ip_whitelist                    *[]string
+	appendip_whitelist              []string
+	ip_blacklist                    *[]string
+	appendip_blacklist              []string
+	quota                           *float64
+	addquota                        *float64
+	quota_used                      *float64
+	addquota_used                   *float64
+	expires_at                      *time.Time
+	rate_limit_5h                   *float64
+	addrate_limit_5h                *float64
+	rate_limit_1d                   *float64
+	addrate_limit_1d                *float64
+	rate_limit_7d                   *float64
+	addrate_limit_7d                *float64
+	usage_5h                        *float64
+	addusage_5h                     *float64
+	usage_1d                        *float64
+	addusage_1d                     *float64
+	usage_7d                        *float64
+	addusage_7d                     *float64
+	group_switch_count              *int
+	addgroup_switch_count           *int
+	group_switch_count_group_id     *int64
+	addgroup_switch_count_group_id  *int64
+	group_switch_model              *string
+	group_switch_source_group_id    *int64
+	addgroup_switch_source_group_id *int64
+	window_5h_start                 *time.Time
+	window_1d_start                 *time.Time
+	window_7d_start                 *time.Time
+	clearedFields                   map[string]struct{}
+	user                            *int64
+	cleareduser                     bool
+	group                           *int64
+	clearedgroup                    bool
+	usage_logs                      map[int64]struct{}
+	removedusage_logs               map[int64]struct{}
+	clearedusage_logs               bool
+	done                            bool
+	oldValue                        func(context.Context) (*APIKey, error)
+	predicates                      []predicate.APIKey
 }
 
 var _ ent.Mutation = (*APIKeyMutation)(nil)
@@ -1243,6 +1250,238 @@ func (m *APIKeyMutation) ResetUsage7d() {
 	m.addusage_7d = nil
 }
 
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (m *APIKeyMutation) SetGroupSwitchCount(i int) {
+	m.group_switch_count = &i
+	m.addgroup_switch_count = nil
+}
+
+// GroupSwitchCount returns the value of the "group_switch_count" field in the mutation.
+func (m *APIKeyMutation) GroupSwitchCount() (r int, exists bool) {
+	v := m.group_switch_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupSwitchCount returns the old "group_switch_count" field's value of the APIKey entity.
+// If the APIKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *APIKeyMutation) OldGroupSwitchCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupSwitchCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupSwitchCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupSwitchCount: %w", err)
+	}
+	return oldValue.GroupSwitchCount, nil
+}
+
+// AddGroupSwitchCount adds i to the "group_switch_count" field.
+func (m *APIKeyMutation) AddGroupSwitchCount(i int) {
+	if m.addgroup_switch_count != nil {
+		*m.addgroup_switch_count += i
+	} else {
+		m.addgroup_switch_count = &i
+	}
+}
+
+// AddedGroupSwitchCount returns the value that was added to the "group_switch_count" field in this mutation.
+func (m *APIKeyMutation) AddedGroupSwitchCount() (r int, exists bool) {
+	v := m.addgroup_switch_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGroupSwitchCount resets all changes to the "group_switch_count" field.
+func (m *APIKeyMutation) ResetGroupSwitchCount() {
+	m.group_switch_count = nil
+	m.addgroup_switch_count = nil
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (m *APIKeyMutation) SetGroupSwitchCountGroupID(i int64) {
+	m.group_switch_count_group_id = &i
+	m.addgroup_switch_count_group_id = nil
+}
+
+// GroupSwitchCountGroupID returns the value of the "group_switch_count_group_id" field in the mutation.
+func (m *APIKeyMutation) GroupSwitchCountGroupID() (r int64, exists bool) {
+	v := m.group_switch_count_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupSwitchCountGroupID returns the old "group_switch_count_group_id" field's value of the APIKey entity.
+// If the APIKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *APIKeyMutation) OldGroupSwitchCountGroupID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupSwitchCountGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupSwitchCountGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupSwitchCountGroupID: %w", err)
+	}
+	return oldValue.GroupSwitchCountGroupID, nil
+}
+
+// AddGroupSwitchCountGroupID adds i to the "group_switch_count_group_id" field.
+func (m *APIKeyMutation) AddGroupSwitchCountGroupID(i int64) {
+	if m.addgroup_switch_count_group_id != nil {
+		*m.addgroup_switch_count_group_id += i
+	} else {
+		m.addgroup_switch_count_group_id = &i
+	}
+}
+
+// AddedGroupSwitchCountGroupID returns the value that was added to the "group_switch_count_group_id" field in this mutation.
+func (m *APIKeyMutation) AddedGroupSwitchCountGroupID() (r int64, exists bool) {
+	v := m.addgroup_switch_count_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearGroupSwitchCountGroupID clears the value of the "group_switch_count_group_id" field.
+func (m *APIKeyMutation) ClearGroupSwitchCountGroupID() {
+	m.group_switch_count_group_id = nil
+	m.addgroup_switch_count_group_id = nil
+	m.clearedFields[apikey.FieldGroupSwitchCountGroupID] = struct{}{}
+}
+
+// GroupSwitchCountGroupIDCleared returns if the "group_switch_count_group_id" field was cleared in this mutation.
+func (m *APIKeyMutation) GroupSwitchCountGroupIDCleared() bool {
+	_, ok := m.clearedFields[apikey.FieldGroupSwitchCountGroupID]
+	return ok
+}
+
+// ResetGroupSwitchCountGroupID resets all changes to the "group_switch_count_group_id" field.
+func (m *APIKeyMutation) ResetGroupSwitchCountGroupID() {
+	m.group_switch_count_group_id = nil
+	m.addgroup_switch_count_group_id = nil
+	delete(m.clearedFields, apikey.FieldGroupSwitchCountGroupID)
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (m *APIKeyMutation) SetGroupSwitchModel(s string) {
+	m.group_switch_model = &s
+}
+
+// GroupSwitchModel returns the value of the "group_switch_model" field in the mutation.
+func (m *APIKeyMutation) GroupSwitchModel() (r string, exists bool) {
+	v := m.group_switch_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupSwitchModel returns the old "group_switch_model" field's value of the APIKey entity.
+// If the APIKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *APIKeyMutation) OldGroupSwitchModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupSwitchModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupSwitchModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupSwitchModel: %w", err)
+	}
+	return oldValue.GroupSwitchModel, nil
+}
+
+// ResetGroupSwitchModel resets all changes to the "group_switch_model" field.
+func (m *APIKeyMutation) ResetGroupSwitchModel() {
+	m.group_switch_model = nil
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (m *APIKeyMutation) SetGroupSwitchSourceGroupID(i int64) {
+	m.group_switch_source_group_id = &i
+	m.addgroup_switch_source_group_id = nil
+}
+
+// GroupSwitchSourceGroupID returns the value of the "group_switch_source_group_id" field in the mutation.
+func (m *APIKeyMutation) GroupSwitchSourceGroupID() (r int64, exists bool) {
+	v := m.group_switch_source_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupSwitchSourceGroupID returns the old "group_switch_source_group_id" field's value of the APIKey entity.
+// If the APIKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *APIKeyMutation) OldGroupSwitchSourceGroupID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupSwitchSourceGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupSwitchSourceGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupSwitchSourceGroupID: %w", err)
+	}
+	return oldValue.GroupSwitchSourceGroupID, nil
+}
+
+// AddGroupSwitchSourceGroupID adds i to the "group_switch_source_group_id" field.
+func (m *APIKeyMutation) AddGroupSwitchSourceGroupID(i int64) {
+	if m.addgroup_switch_source_group_id != nil {
+		*m.addgroup_switch_source_group_id += i
+	} else {
+		m.addgroup_switch_source_group_id = &i
+	}
+}
+
+// AddedGroupSwitchSourceGroupID returns the value that was added to the "group_switch_source_group_id" field in this mutation.
+func (m *APIKeyMutation) AddedGroupSwitchSourceGroupID() (r int64, exists bool) {
+	v := m.addgroup_switch_source_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearGroupSwitchSourceGroupID clears the value of the "group_switch_source_group_id" field.
+func (m *APIKeyMutation) ClearGroupSwitchSourceGroupID() {
+	m.group_switch_source_group_id = nil
+	m.addgroup_switch_source_group_id = nil
+	m.clearedFields[apikey.FieldGroupSwitchSourceGroupID] = struct{}{}
+}
+
+// GroupSwitchSourceGroupIDCleared returns if the "group_switch_source_group_id" field was cleared in this mutation.
+func (m *APIKeyMutation) GroupSwitchSourceGroupIDCleared() bool {
+	_, ok := m.clearedFields[apikey.FieldGroupSwitchSourceGroupID]
+	return ok
+}
+
+// ResetGroupSwitchSourceGroupID resets all changes to the "group_switch_source_group_id" field.
+func (m *APIKeyMutation) ResetGroupSwitchSourceGroupID() {
+	m.group_switch_source_group_id = nil
+	m.addgroup_switch_source_group_id = nil
+	delete(m.clearedFields, apikey.FieldGroupSwitchSourceGroupID)
+}
+
 // SetWindow5hStart sets the "window_5h_start" field.
 func (m *APIKeyMutation) SetWindow5hStart(t time.Time) {
 	m.window_5h_start = &t
@@ -1532,7 +1771,7 @@ func (m *APIKeyMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *APIKeyMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 27)
 	if m.created_at != nil {
 		fields = append(fields, apikey.FieldCreatedAt)
 	}
@@ -1593,6 +1832,18 @@ func (m *APIKeyMutation) Fields() []string {
 	if m.usage_7d != nil {
 		fields = append(fields, apikey.FieldUsage7d)
 	}
+	if m.group_switch_count != nil {
+		fields = append(fields, apikey.FieldGroupSwitchCount)
+	}
+	if m.group_switch_count_group_id != nil {
+		fields = append(fields, apikey.FieldGroupSwitchCountGroupID)
+	}
+	if m.group_switch_model != nil {
+		fields = append(fields, apikey.FieldGroupSwitchModel)
+	}
+	if m.group_switch_source_group_id != nil {
+		fields = append(fields, apikey.FieldGroupSwitchSourceGroupID)
+	}
 	if m.window_5h_start != nil {
 		fields = append(fields, apikey.FieldWindow5hStart)
 	}
@@ -1650,6 +1901,14 @@ func (m *APIKeyMutation) Field(name string) (ent.Value, bool) {
 		return m.Usage1d()
 	case apikey.FieldUsage7d:
 		return m.Usage7d()
+	case apikey.FieldGroupSwitchCount:
+		return m.GroupSwitchCount()
+	case apikey.FieldGroupSwitchCountGroupID:
+		return m.GroupSwitchCountGroupID()
+	case apikey.FieldGroupSwitchModel:
+		return m.GroupSwitchModel()
+	case apikey.FieldGroupSwitchSourceGroupID:
+		return m.GroupSwitchSourceGroupID()
 	case apikey.FieldWindow5hStart:
 		return m.Window5hStart()
 	case apikey.FieldWindow1dStart:
@@ -1705,6 +1964,14 @@ func (m *APIKeyMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldUsage1d(ctx)
 	case apikey.FieldUsage7d:
 		return m.OldUsage7d(ctx)
+	case apikey.FieldGroupSwitchCount:
+		return m.OldGroupSwitchCount(ctx)
+	case apikey.FieldGroupSwitchCountGroupID:
+		return m.OldGroupSwitchCountGroupID(ctx)
+	case apikey.FieldGroupSwitchModel:
+		return m.OldGroupSwitchModel(ctx)
+	case apikey.FieldGroupSwitchSourceGroupID:
+		return m.OldGroupSwitchSourceGroupID(ctx)
 	case apikey.FieldWindow5hStart:
 		return m.OldWindow5hStart(ctx)
 	case apikey.FieldWindow1dStart:
@@ -1860,6 +2127,34 @@ func (m *APIKeyMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUsage7d(v)
 		return nil
+	case apikey.FieldGroupSwitchCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupSwitchCount(v)
+		return nil
+	case apikey.FieldGroupSwitchCountGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupSwitchCountGroupID(v)
+		return nil
+	case apikey.FieldGroupSwitchModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupSwitchModel(v)
+		return nil
+	case apikey.FieldGroupSwitchSourceGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupSwitchSourceGroupID(v)
+		return nil
 	case apikey.FieldWindow5hStart:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1913,6 +2208,15 @@ func (m *APIKeyMutation) AddedFields() []string {
 	if m.addusage_7d != nil {
 		fields = append(fields, apikey.FieldUsage7d)
 	}
+	if m.addgroup_switch_count != nil {
+		fields = append(fields, apikey.FieldGroupSwitchCount)
+	}
+	if m.addgroup_switch_count_group_id != nil {
+		fields = append(fields, apikey.FieldGroupSwitchCountGroupID)
+	}
+	if m.addgroup_switch_source_group_id != nil {
+		fields = append(fields, apikey.FieldGroupSwitchSourceGroupID)
+	}
 	return fields
 }
 
@@ -1937,6 +2241,12 @@ func (m *APIKeyMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedUsage1d()
 	case apikey.FieldUsage7d:
 		return m.AddedUsage7d()
+	case apikey.FieldGroupSwitchCount:
+		return m.AddedGroupSwitchCount()
+	case apikey.FieldGroupSwitchCountGroupID:
+		return m.AddedGroupSwitchCountGroupID()
+	case apikey.FieldGroupSwitchSourceGroupID:
+		return m.AddedGroupSwitchSourceGroupID()
 	}
 	return nil, false
 }
@@ -2002,6 +2312,27 @@ func (m *APIKeyMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddUsage7d(v)
 		return nil
+	case apikey.FieldGroupSwitchCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGroupSwitchCount(v)
+		return nil
+	case apikey.FieldGroupSwitchCountGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGroupSwitchCountGroupID(v)
+		return nil
+	case apikey.FieldGroupSwitchSourceGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGroupSwitchSourceGroupID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown APIKey numeric field %s", name)
 }
@@ -2027,6 +2358,12 @@ func (m *APIKeyMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(apikey.FieldExpiresAt) {
 		fields = append(fields, apikey.FieldExpiresAt)
+	}
+	if m.FieldCleared(apikey.FieldGroupSwitchCountGroupID) {
+		fields = append(fields, apikey.FieldGroupSwitchCountGroupID)
+	}
+	if m.FieldCleared(apikey.FieldGroupSwitchSourceGroupID) {
+		fields = append(fields, apikey.FieldGroupSwitchSourceGroupID)
 	}
 	if m.FieldCleared(apikey.FieldWindow5hStart) {
 		fields = append(fields, apikey.FieldWindow5hStart)
@@ -2068,6 +2405,12 @@ func (m *APIKeyMutation) ClearField(name string) error {
 		return nil
 	case apikey.FieldExpiresAt:
 		m.ClearExpiresAt()
+		return nil
+	case apikey.FieldGroupSwitchCountGroupID:
+		m.ClearGroupSwitchCountGroupID()
+		return nil
+	case apikey.FieldGroupSwitchSourceGroupID:
+		m.ClearGroupSwitchSourceGroupID()
 		return nil
 	case apikey.FieldWindow5hStart:
 		m.ClearWindow5hStart()
@@ -2145,6 +2488,18 @@ func (m *APIKeyMutation) ResetField(name string) error {
 		return nil
 	case apikey.FieldUsage7d:
 		m.ResetUsage7d()
+		return nil
+	case apikey.FieldGroupSwitchCount:
+		m.ResetGroupSwitchCount()
+		return nil
+	case apikey.FieldGroupSwitchCountGroupID:
+		m.ResetGroupSwitchCountGroupID()
+		return nil
+	case apikey.FieldGroupSwitchModel:
+		m.ResetGroupSwitchModel()
+		return nil
+	case apikey.FieldGroupSwitchSourceGroupID:
+		m.ResetGroupSwitchSourceGroupID()
 		return nil
 	case apikey.FieldWindow5hStart:
 		m.ResetWindow5hStart()
@@ -22175,6 +22530,12 @@ type GroupMutation struct {
 	max_reasoning_effort_over_limit         *string
 	reasoning_effort_mappings               *[]domain.ReasoningEffortMapping
 	appendreasoning_effort_mappings         []domain.ReasoningEffortMapping
+	auto_switch_enabled                     *bool
+	auto_switch_after_requests              *int
+	addauto_switch_after_requests           *int
+	auto_switch_target_group_id             *int64
+	addauto_switch_target_group_id          *int64
+	auto_switch_target_model                *string
 	profit_control_enabled                  *bool
 	profit_min_margin                       *float64
 	addprofit_min_margin                    *float64
@@ -25526,6 +25887,204 @@ func (m *GroupMutation) ResetReasoningEffortMappings() {
 	m.appendreasoning_effort_mappings = nil
 }
 
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (m *GroupMutation) SetAutoSwitchEnabled(b bool) {
+	m.auto_switch_enabled = &b
+}
+
+// AutoSwitchEnabled returns the value of the "auto_switch_enabled" field in the mutation.
+func (m *GroupMutation) AutoSwitchEnabled() (r bool, exists bool) {
+	v := m.auto_switch_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoSwitchEnabled returns the old "auto_switch_enabled" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldAutoSwitchEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoSwitchEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoSwitchEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoSwitchEnabled: %w", err)
+	}
+	return oldValue.AutoSwitchEnabled, nil
+}
+
+// ResetAutoSwitchEnabled resets all changes to the "auto_switch_enabled" field.
+func (m *GroupMutation) ResetAutoSwitchEnabled() {
+	m.auto_switch_enabled = nil
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (m *GroupMutation) SetAutoSwitchAfterRequests(i int) {
+	m.auto_switch_after_requests = &i
+	m.addauto_switch_after_requests = nil
+}
+
+// AutoSwitchAfterRequests returns the value of the "auto_switch_after_requests" field in the mutation.
+func (m *GroupMutation) AutoSwitchAfterRequests() (r int, exists bool) {
+	v := m.auto_switch_after_requests
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoSwitchAfterRequests returns the old "auto_switch_after_requests" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldAutoSwitchAfterRequests(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoSwitchAfterRequests is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoSwitchAfterRequests requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoSwitchAfterRequests: %w", err)
+	}
+	return oldValue.AutoSwitchAfterRequests, nil
+}
+
+// AddAutoSwitchAfterRequests adds i to the "auto_switch_after_requests" field.
+func (m *GroupMutation) AddAutoSwitchAfterRequests(i int) {
+	if m.addauto_switch_after_requests != nil {
+		*m.addauto_switch_after_requests += i
+	} else {
+		m.addauto_switch_after_requests = &i
+	}
+}
+
+// AddedAutoSwitchAfterRequests returns the value that was added to the "auto_switch_after_requests" field in this mutation.
+func (m *GroupMutation) AddedAutoSwitchAfterRequests() (r int, exists bool) {
+	v := m.addauto_switch_after_requests
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAutoSwitchAfterRequests resets all changes to the "auto_switch_after_requests" field.
+func (m *GroupMutation) ResetAutoSwitchAfterRequests() {
+	m.auto_switch_after_requests = nil
+	m.addauto_switch_after_requests = nil
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (m *GroupMutation) SetAutoSwitchTargetGroupID(i int64) {
+	m.auto_switch_target_group_id = &i
+	m.addauto_switch_target_group_id = nil
+}
+
+// AutoSwitchTargetGroupID returns the value of the "auto_switch_target_group_id" field in the mutation.
+func (m *GroupMutation) AutoSwitchTargetGroupID() (r int64, exists bool) {
+	v := m.auto_switch_target_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoSwitchTargetGroupID returns the old "auto_switch_target_group_id" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldAutoSwitchTargetGroupID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoSwitchTargetGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoSwitchTargetGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoSwitchTargetGroupID: %w", err)
+	}
+	return oldValue.AutoSwitchTargetGroupID, nil
+}
+
+// AddAutoSwitchTargetGroupID adds i to the "auto_switch_target_group_id" field.
+func (m *GroupMutation) AddAutoSwitchTargetGroupID(i int64) {
+	if m.addauto_switch_target_group_id != nil {
+		*m.addauto_switch_target_group_id += i
+	} else {
+		m.addauto_switch_target_group_id = &i
+	}
+}
+
+// AddedAutoSwitchTargetGroupID returns the value that was added to the "auto_switch_target_group_id" field in this mutation.
+func (m *GroupMutation) AddedAutoSwitchTargetGroupID() (r int64, exists bool) {
+	v := m.addauto_switch_target_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAutoSwitchTargetGroupID clears the value of the "auto_switch_target_group_id" field.
+func (m *GroupMutation) ClearAutoSwitchTargetGroupID() {
+	m.auto_switch_target_group_id = nil
+	m.addauto_switch_target_group_id = nil
+	m.clearedFields[group.FieldAutoSwitchTargetGroupID] = struct{}{}
+}
+
+// AutoSwitchTargetGroupIDCleared returns if the "auto_switch_target_group_id" field was cleared in this mutation.
+func (m *GroupMutation) AutoSwitchTargetGroupIDCleared() bool {
+	_, ok := m.clearedFields[group.FieldAutoSwitchTargetGroupID]
+	return ok
+}
+
+// ResetAutoSwitchTargetGroupID resets all changes to the "auto_switch_target_group_id" field.
+func (m *GroupMutation) ResetAutoSwitchTargetGroupID() {
+	m.auto_switch_target_group_id = nil
+	m.addauto_switch_target_group_id = nil
+	delete(m.clearedFields, group.FieldAutoSwitchTargetGroupID)
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (m *GroupMutation) SetAutoSwitchTargetModel(s string) {
+	m.auto_switch_target_model = &s
+}
+
+// AutoSwitchTargetModel returns the value of the "auto_switch_target_model" field in the mutation.
+func (m *GroupMutation) AutoSwitchTargetModel() (r string, exists bool) {
+	v := m.auto_switch_target_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoSwitchTargetModel returns the old "auto_switch_target_model" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldAutoSwitchTargetModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoSwitchTargetModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoSwitchTargetModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoSwitchTargetModel: %w", err)
+	}
+	return oldValue.AutoSwitchTargetModel, nil
+}
+
+// ResetAutoSwitchTargetModel resets all changes to the "auto_switch_target_model" field.
+func (m *GroupMutation) ResetAutoSwitchTargetModel() {
+	m.auto_switch_target_model = nil
+}
+
 // SetProfitControlEnabled sets the "profit_control_enabled" field.
 func (m *GroupMutation) SetProfitControlEnabled(b bool) {
 	m.profit_control_enabled = &b
@@ -26032,7 +26591,7 @@ func (m *GroupMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GroupMutation) Fields() []string {
-	fields := make([]string, 0, 69)
+	fields := make([]string, 0, 73)
 	if m.created_at != nil {
 		fields = append(fields, group.FieldCreatedAt)
 	}
@@ -26231,6 +26790,18 @@ func (m *GroupMutation) Fields() []string {
 	if m.reasoning_effort_mappings != nil {
 		fields = append(fields, group.FieldReasoningEffortMappings)
 	}
+	if m.auto_switch_enabled != nil {
+		fields = append(fields, group.FieldAutoSwitchEnabled)
+	}
+	if m.auto_switch_after_requests != nil {
+		fields = append(fields, group.FieldAutoSwitchAfterRequests)
+	}
+	if m.auto_switch_target_group_id != nil {
+		fields = append(fields, group.FieldAutoSwitchTargetGroupID)
+	}
+	if m.auto_switch_target_model != nil {
+		fields = append(fields, group.FieldAutoSwitchTargetModel)
+	}
 	if m.profit_control_enabled != nil {
 		fields = append(fields, group.FieldProfitControlEnabled)
 	}
@@ -26380,6 +26951,14 @@ func (m *GroupMutation) Field(name string) (ent.Value, bool) {
 		return m.MaxReasoningEffortOverLimit()
 	case group.FieldReasoningEffortMappings:
 		return m.ReasoningEffortMappings()
+	case group.FieldAutoSwitchEnabled:
+		return m.AutoSwitchEnabled()
+	case group.FieldAutoSwitchAfterRequests:
+		return m.AutoSwitchAfterRequests()
+	case group.FieldAutoSwitchTargetGroupID:
+		return m.AutoSwitchTargetGroupID()
+	case group.FieldAutoSwitchTargetModel:
+		return m.AutoSwitchTargetModel()
 	case group.FieldProfitControlEnabled:
 		return m.ProfitControlEnabled()
 	case group.FieldProfitMinMargin:
@@ -26527,6 +27106,14 @@ func (m *GroupMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldMaxReasoningEffortOverLimit(ctx)
 	case group.FieldReasoningEffortMappings:
 		return m.OldReasoningEffortMappings(ctx)
+	case group.FieldAutoSwitchEnabled:
+		return m.OldAutoSwitchEnabled(ctx)
+	case group.FieldAutoSwitchAfterRequests:
+		return m.OldAutoSwitchAfterRequests(ctx)
+	case group.FieldAutoSwitchTargetGroupID:
+		return m.OldAutoSwitchTargetGroupID(ctx)
+	case group.FieldAutoSwitchTargetModel:
+		return m.OldAutoSwitchTargetModel(ctx)
 	case group.FieldProfitControlEnabled:
 		return m.OldProfitControlEnabled(ctx)
 	case group.FieldProfitMinMargin:
@@ -27004,6 +27591,34 @@ func (m *GroupMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetReasoningEffortMappings(v)
 		return nil
+	case group.FieldAutoSwitchEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoSwitchEnabled(v)
+		return nil
+	case group.FieldAutoSwitchAfterRequests:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoSwitchAfterRequests(v)
+		return nil
+	case group.FieldAutoSwitchTargetGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoSwitchTargetGroupID(v)
+		return nil
+	case group.FieldAutoSwitchTargetModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoSwitchTargetModel(v)
+		return nil
 	case group.FieldProfitControlEnabled:
 		v, ok := value.(bool)
 		if !ok {
@@ -27108,6 +27723,12 @@ func (m *GroupMutation) AddedFields() []string {
 	if m.addrpm_limit != nil {
 		fields = append(fields, group.FieldRpmLimit)
 	}
+	if m.addauto_switch_after_requests != nil {
+		fields = append(fields, group.FieldAutoSwitchAfterRequests)
+	}
+	if m.addauto_switch_target_group_id != nil {
+		fields = append(fields, group.FieldAutoSwitchTargetGroupID)
+	}
 	if m.addprofit_min_margin != nil {
 		fields = append(fields, group.FieldProfitMinMargin)
 	}
@@ -27172,6 +27793,10 @@ func (m *GroupMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSortOrder()
 	case group.FieldRpmLimit:
 		return m.AddedRpmLimit()
+	case group.FieldAutoSwitchAfterRequests:
+		return m.AddedAutoSwitchAfterRequests()
+	case group.FieldAutoSwitchTargetGroupID:
+		return m.AddedAutoSwitchTargetGroupID()
 	case group.FieldProfitMinMargin:
 		return m.AddedProfitMinMargin()
 	case group.FieldProfitSafetyBuffer:
@@ -27360,6 +27985,20 @@ func (m *GroupMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddRpmLimit(v)
 		return nil
+	case group.FieldAutoSwitchAfterRequests:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAutoSwitchAfterRequests(v)
+		return nil
+	case group.FieldAutoSwitchTargetGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAutoSwitchTargetGroupID(v)
+		return nil
 	case group.FieldProfitMinMargin:
 		v, ok := value.(float64)
 		if !ok {
@@ -27448,6 +28087,9 @@ func (m *GroupMutation) ClearedFields() []string {
 	if m.FieldCleared(group.FieldModelRouting) {
 		fields = append(fields, group.FieldModelRouting)
 	}
+	if m.FieldCleared(group.FieldAutoSwitchTargetGroupID) {
+		fields = append(fields, group.FieldAutoSwitchTargetGroupID)
+	}
 	return fields
 }
 
@@ -27527,6 +28169,9 @@ func (m *GroupMutation) ClearField(name string) error {
 		return nil
 	case group.FieldModelRouting:
 		m.ClearModelRouting()
+		return nil
+	case group.FieldAutoSwitchTargetGroupID:
+		m.ClearAutoSwitchTargetGroupID()
 		return nil
 	}
 	return fmt.Errorf("unknown Group nullable field %s", name)
@@ -27733,6 +28378,18 @@ func (m *GroupMutation) ResetField(name string) error {
 		return nil
 	case group.FieldReasoningEffortMappings:
 		m.ResetReasoningEffortMappings()
+		return nil
+	case group.FieldAutoSwitchEnabled:
+		m.ResetAutoSwitchEnabled()
+		return nil
+	case group.FieldAutoSwitchAfterRequests:
+		m.ResetAutoSwitchAfterRequests()
+		return nil
+	case group.FieldAutoSwitchTargetGroupID:
+		m.ResetAutoSwitchTargetGroupID()
+		return nil
+	case group.FieldAutoSwitchTargetModel:
+		m.ResetAutoSwitchTargetModel()
 		return nil
 	case group.FieldProfitControlEnabled:
 		m.ResetProfitControlEnabled()

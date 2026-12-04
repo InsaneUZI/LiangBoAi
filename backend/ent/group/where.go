@@ -340,6 +340,26 @@ func MaxReasoningEffortOverLimit(v string) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldMaxReasoningEffortOverLimit, v))
 }
 
+// AutoSwitchEnabled applies equality check predicate on the "auto_switch_enabled" field. It's identical to AutoSwitchEnabledEQ.
+func AutoSwitchEnabled(v bool) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchEnabled, v))
+}
+
+// AutoSwitchAfterRequests applies equality check predicate on the "auto_switch_after_requests" field. It's identical to AutoSwitchAfterRequestsEQ.
+func AutoSwitchAfterRequests(v int) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchTargetGroupID applies equality check predicate on the "auto_switch_target_group_id" field. It's identical to AutoSwitchTargetGroupIDEQ.
+func AutoSwitchTargetGroupID(v int64) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetModel applies equality check predicate on the "auto_switch_target_model" field. It's identical to AutoSwitchTargetModelEQ.
+func AutoSwitchTargetModel(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchTargetModel, v))
+}
+
 // ProfitControlEnabled applies equality check predicate on the "profit_control_enabled" field. It's identical to ProfitControlEnabledEQ.
 func ProfitControlEnabled(v bool) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldProfitControlEnabled, v))
@@ -2588,6 +2608,171 @@ func MaxReasoningEffortOverLimitEqualFold(v string) predicate.Group {
 // MaxReasoningEffortOverLimitContainsFold applies the ContainsFold predicate on the "max_reasoning_effort_over_limit" field.
 func MaxReasoningEffortOverLimitContainsFold(v string) predicate.Group {
 	return predicate.Group(sql.FieldContainsFold(FieldMaxReasoningEffortOverLimit, v))
+}
+
+// AutoSwitchEnabledEQ applies the EQ predicate on the "auto_switch_enabled" field.
+func AutoSwitchEnabledEQ(v bool) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchEnabled, v))
+}
+
+// AutoSwitchEnabledNEQ applies the NEQ predicate on the "auto_switch_enabled" field.
+func AutoSwitchEnabledNEQ(v bool) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldAutoSwitchEnabled, v))
+}
+
+// AutoSwitchAfterRequestsEQ applies the EQ predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsEQ(v int) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchAfterRequestsNEQ applies the NEQ predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsNEQ(v int) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchAfterRequestsIn applies the In predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsIn(vs ...int) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldAutoSwitchAfterRequests, vs...))
+}
+
+// AutoSwitchAfterRequestsNotIn applies the NotIn predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsNotIn(vs ...int) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldAutoSwitchAfterRequests, vs...))
+}
+
+// AutoSwitchAfterRequestsGT applies the GT predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsGT(v int) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchAfterRequestsGTE applies the GTE predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsGTE(v int) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchAfterRequestsLT applies the LT predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsLT(v int) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchAfterRequestsLTE applies the LTE predicate on the "auto_switch_after_requests" field.
+func AutoSwitchAfterRequestsLTE(v int) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldAutoSwitchAfterRequests, v))
+}
+
+// AutoSwitchTargetGroupIDEQ applies the EQ predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDEQ(v int64) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetGroupIDNEQ applies the NEQ predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDNEQ(v int64) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetGroupIDIn applies the In predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDIn(vs ...int64) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldAutoSwitchTargetGroupID, vs...))
+}
+
+// AutoSwitchTargetGroupIDNotIn applies the NotIn predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDNotIn(vs ...int64) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldAutoSwitchTargetGroupID, vs...))
+}
+
+// AutoSwitchTargetGroupIDGT applies the GT predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDGT(v int64) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetGroupIDGTE applies the GTE predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDGTE(v int64) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetGroupIDLT applies the LT predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDLT(v int64) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetGroupIDLTE applies the LTE predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDLTE(v int64) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldAutoSwitchTargetGroupID, v))
+}
+
+// AutoSwitchTargetGroupIDIsNil applies the IsNil predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDIsNil() predicate.Group {
+	return predicate.Group(sql.FieldIsNull(FieldAutoSwitchTargetGroupID))
+}
+
+// AutoSwitchTargetGroupIDNotNil applies the NotNil predicate on the "auto_switch_target_group_id" field.
+func AutoSwitchTargetGroupIDNotNil() predicate.Group {
+	return predicate.Group(sql.FieldNotNull(FieldAutoSwitchTargetGroupID))
+}
+
+// AutoSwitchTargetModelEQ applies the EQ predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelNEQ applies the NEQ predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelNEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelIn applies the In predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldAutoSwitchTargetModel, vs...))
+}
+
+// AutoSwitchTargetModelNotIn applies the NotIn predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelNotIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldAutoSwitchTargetModel, vs...))
+}
+
+// AutoSwitchTargetModelGT applies the GT predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelGT(v string) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelGTE applies the GTE predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelGTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelLT applies the LT predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelLT(v string) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelLTE applies the LTE predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelLTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelContains applies the Contains predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelContains(v string) predicate.Group {
+	return predicate.Group(sql.FieldContains(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelHasPrefix applies the HasPrefix predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelHasPrefix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasPrefix(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelHasSuffix applies the HasSuffix predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelHasSuffix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasSuffix(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelEqualFold applies the EqualFold predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelEqualFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldEqualFold(FieldAutoSwitchTargetModel, v))
+}
+
+// AutoSwitchTargetModelContainsFold applies the ContainsFold predicate on the "auto_switch_target_model" field.
+func AutoSwitchTargetModelContainsFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldContainsFold(FieldAutoSwitchTargetModel, v))
 }
 
 // ProfitControlEnabledEQ applies the EQ predicate on the "profit_control_enabled" field.

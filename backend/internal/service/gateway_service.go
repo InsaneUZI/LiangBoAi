@@ -562,6 +562,14 @@ type GatewayCache interface {
 	// ErrReasoningContentNotFound，使 service 层无需依赖具体缓存实现即可
 	// 区分"未缓存"与真实读取失败。
 	GetReasoningContent(ctx context.Context, itemID string) (string, error)
+
+	// GroupSwitchSessionExists 查询会话级分组切换标记是否已存在。
+	// 标记存在表示该会话的原始分组首请求已成功，后续请求应走切换后分组。
+	// 返回 false 表示标记缺失（会话首请求尚未成功，应路由回原始分组）。
+	GroupSwitchSessionExists(ctx context.Context, apiKeyID int64, sessionID string) (bool, error)
+	// SetGroupSwitchSession 写入会话级分组切换标记，在原始分组首请求成功后调用。
+	// 同一会话后续请求据此走切换后分组。
+	SetGroupSwitchSession(ctx context.Context, apiKeyID int64, sessionID string, ttl time.Duration) error
 }
 
 // GatewayStickySessionCompareCache is an optional GatewayCache capability. The

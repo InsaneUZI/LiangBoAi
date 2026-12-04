@@ -262,6 +262,7 @@ func (h *GatewayHandler) WebSearch(c *gin.Context) {
 			IPAddress:          clientIP,
 			RequestPayloadHash: requestPayloadHash,
 			APIKeyService:      h.apiKeyService,
+							CyberBlocked:       false,
 			QuotaPlatform:      quotaPlatform,
 		}); err != nil {
 			logger.L().With(

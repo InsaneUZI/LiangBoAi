@@ -1196,6 +1196,82 @@ func (_u *GroupUpdate) AppendReasoningEffortMappings(v []domain.ReasoningEffortM
 	return _u
 }
 
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (_u *GroupUpdate) SetAutoSwitchEnabled(v bool) *GroupUpdate {
+	_u.mutation.SetAutoSwitchEnabled(v)
+	return _u
+}
+
+// SetNillableAutoSwitchEnabled sets the "auto_switch_enabled" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableAutoSwitchEnabled(v *bool) *GroupUpdate {
+	if v != nil {
+		_u.SetAutoSwitchEnabled(*v)
+	}
+	return _u
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (_u *GroupUpdate) SetAutoSwitchAfterRequests(v int) *GroupUpdate {
+	_u.mutation.ResetAutoSwitchAfterRequests()
+	_u.mutation.SetAutoSwitchAfterRequests(v)
+	return _u
+}
+
+// SetNillableAutoSwitchAfterRequests sets the "auto_switch_after_requests" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableAutoSwitchAfterRequests(v *int) *GroupUpdate {
+	if v != nil {
+		_u.SetAutoSwitchAfterRequests(*v)
+	}
+	return _u
+}
+
+// AddAutoSwitchAfterRequests adds value to the "auto_switch_after_requests" field.
+func (_u *GroupUpdate) AddAutoSwitchAfterRequests(v int) *GroupUpdate {
+	_u.mutation.AddAutoSwitchAfterRequests(v)
+	return _u
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (_u *GroupUpdate) SetAutoSwitchTargetGroupID(v int64) *GroupUpdate {
+	_u.mutation.ResetAutoSwitchTargetGroupID()
+	_u.mutation.SetAutoSwitchTargetGroupID(v)
+	return _u
+}
+
+// SetNillableAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableAutoSwitchTargetGroupID(v *int64) *GroupUpdate {
+	if v != nil {
+		_u.SetAutoSwitchTargetGroupID(*v)
+	}
+	return _u
+}
+
+// AddAutoSwitchTargetGroupID adds value to the "auto_switch_target_group_id" field.
+func (_u *GroupUpdate) AddAutoSwitchTargetGroupID(v int64) *GroupUpdate {
+	_u.mutation.AddAutoSwitchTargetGroupID(v)
+	return _u
+}
+
+// ClearAutoSwitchTargetGroupID clears the value of the "auto_switch_target_group_id" field.
+func (_u *GroupUpdate) ClearAutoSwitchTargetGroupID() *GroupUpdate {
+	_u.mutation.ClearAutoSwitchTargetGroupID()
+	return _u
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (_u *GroupUpdate) SetAutoSwitchTargetModel(v string) *GroupUpdate {
+	_u.mutation.SetAutoSwitchTargetModel(v)
+	return _u
+}
+
+// SetNillableAutoSwitchTargetModel sets the "auto_switch_target_model" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableAutoSwitchTargetModel(v *string) *GroupUpdate {
+	if v != nil {
+		_u.SetAutoSwitchTargetModel(*v)
+	}
+	return _u
+}
+
 // SetProfitControlEnabled sets the "profit_control_enabled" field.
 func (_u *GroupUpdate) SetProfitControlEnabled(v bool) *GroupUpdate {
 	_u.mutation.SetProfitControlEnabled(v)
@@ -1944,6 +2020,27 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
 			sqljson.Append(u, group.FieldReasoningEffortMappings, value)
 		})
+	}
+	if value, ok := _u.mutation.AutoSwitchEnabled(); ok {
+		_spec.SetField(group.FieldAutoSwitchEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.AutoSwitchAfterRequests(); ok {
+		_spec.SetField(group.FieldAutoSwitchAfterRequests, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedAutoSwitchAfterRequests(); ok {
+		_spec.AddField(group.FieldAutoSwitchAfterRequests, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AutoSwitchTargetGroupID(); ok {
+		_spec.SetField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedAutoSwitchTargetGroupID(); ok {
+		_spec.AddField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64, value)
+	}
+	if _u.mutation.AutoSwitchTargetGroupIDCleared() {
+		_spec.ClearField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.AutoSwitchTargetModel(); ok {
+		_spec.SetField(group.FieldAutoSwitchTargetModel, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ProfitControlEnabled(); ok {
 		_spec.SetField(group.FieldProfitControlEnabled, field.TypeBool, value)
@@ -3433,6 +3530,82 @@ func (_u *GroupUpdateOne) AppendReasoningEffortMappings(v []domain.ReasoningEffo
 	return _u
 }
 
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (_u *GroupUpdateOne) SetAutoSwitchEnabled(v bool) *GroupUpdateOne {
+	_u.mutation.SetAutoSwitchEnabled(v)
+	return _u
+}
+
+// SetNillableAutoSwitchEnabled sets the "auto_switch_enabled" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableAutoSwitchEnabled(v *bool) *GroupUpdateOne {
+	if v != nil {
+		_u.SetAutoSwitchEnabled(*v)
+	}
+	return _u
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (_u *GroupUpdateOne) SetAutoSwitchAfterRequests(v int) *GroupUpdateOne {
+	_u.mutation.ResetAutoSwitchAfterRequests()
+	_u.mutation.SetAutoSwitchAfterRequests(v)
+	return _u
+}
+
+// SetNillableAutoSwitchAfterRequests sets the "auto_switch_after_requests" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableAutoSwitchAfterRequests(v *int) *GroupUpdateOne {
+	if v != nil {
+		_u.SetAutoSwitchAfterRequests(*v)
+	}
+	return _u
+}
+
+// AddAutoSwitchAfterRequests adds value to the "auto_switch_after_requests" field.
+func (_u *GroupUpdateOne) AddAutoSwitchAfterRequests(v int) *GroupUpdateOne {
+	_u.mutation.AddAutoSwitchAfterRequests(v)
+	return _u
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (_u *GroupUpdateOne) SetAutoSwitchTargetGroupID(v int64) *GroupUpdateOne {
+	_u.mutation.ResetAutoSwitchTargetGroupID()
+	_u.mutation.SetAutoSwitchTargetGroupID(v)
+	return _u
+}
+
+// SetNillableAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableAutoSwitchTargetGroupID(v *int64) *GroupUpdateOne {
+	if v != nil {
+		_u.SetAutoSwitchTargetGroupID(*v)
+	}
+	return _u
+}
+
+// AddAutoSwitchTargetGroupID adds value to the "auto_switch_target_group_id" field.
+func (_u *GroupUpdateOne) AddAutoSwitchTargetGroupID(v int64) *GroupUpdateOne {
+	_u.mutation.AddAutoSwitchTargetGroupID(v)
+	return _u
+}
+
+// ClearAutoSwitchTargetGroupID clears the value of the "auto_switch_target_group_id" field.
+func (_u *GroupUpdateOne) ClearAutoSwitchTargetGroupID() *GroupUpdateOne {
+	_u.mutation.ClearAutoSwitchTargetGroupID()
+	return _u
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (_u *GroupUpdateOne) SetAutoSwitchTargetModel(v string) *GroupUpdateOne {
+	_u.mutation.SetAutoSwitchTargetModel(v)
+	return _u
+}
+
+// SetNillableAutoSwitchTargetModel sets the "auto_switch_target_model" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableAutoSwitchTargetModel(v *string) *GroupUpdateOne {
+	if v != nil {
+		_u.SetAutoSwitchTargetModel(*v)
+	}
+	return _u
+}
+
 // SetProfitControlEnabled sets the "profit_control_enabled" field.
 func (_u *GroupUpdateOne) SetProfitControlEnabled(v bool) *GroupUpdateOne {
 	_u.mutation.SetProfitControlEnabled(v)
@@ -4211,6 +4384,27 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
 			sqljson.Append(u, group.FieldReasoningEffortMappings, value)
 		})
+	}
+	if value, ok := _u.mutation.AutoSwitchEnabled(); ok {
+		_spec.SetField(group.FieldAutoSwitchEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.AutoSwitchAfterRequests(); ok {
+		_spec.SetField(group.FieldAutoSwitchAfterRequests, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedAutoSwitchAfterRequests(); ok {
+		_spec.AddField(group.FieldAutoSwitchAfterRequests, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AutoSwitchTargetGroupID(); ok {
+		_spec.SetField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedAutoSwitchTargetGroupID(); ok {
+		_spec.AddField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64, value)
+	}
+	if _u.mutation.AutoSwitchTargetGroupIDCleared() {
+		_spec.ClearField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.AutoSwitchTargetModel(); ok {
+		_spec.SetField(group.FieldAutoSwitchTargetModel, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ProfitControlEnabled(); ok {
 		_spec.SetField(group.FieldProfitControlEnabled, field.TypeBool, value)

@@ -260,6 +260,11 @@ func usageRecordContext(parent context.Context, base context.Context) context.Co
 	if requestID, _ := parent.Value(ctxkey.RequestID).(string); strings.TrimSpace(requestID) != "" {
 		base = context.WithValue(base, ctxkey.RequestID, strings.TrimSpace(requestID))
 	}
+	// 分组自动切换改写请求模型前的原始模型名：计费任务在独立 context 上执行，
+	// 必须显式搬运，否则异步记账拿不到切换前模型而按实际转发模型计费。
+	if switchedModel, _ := parent.Value(ctxkey.GroupSwitchOriginalModel).(string); strings.TrimSpace(switchedModel) != "" {
+		base = context.WithValue(base, ctxkey.GroupSwitchOriginalModel, strings.TrimSpace(switchedModel))
+	}
 	return base
 }
 
@@ -481,6 +486,31 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 		return
 	}
 	reqModel := ingressFields.Model
+	// 会话级分组切换：新会话首请求路由回原始分组并保留原始模型；
+	// 首请求成功后同会话后续请求才走切换后分组与目标模型。
+	groupSwitchSessionID := h.gatewayService.ExtractSessionID(c, body)
+	groupSwitchSourceGroupID := int64(0)
+	if apiKey.GroupSwitchSourceGroupID != nil {
+		groupSwitchSourceGroupID = *apiKey.GroupSwitchSourceGroupID
+	}
+	switchState := h.gatewayService.ResolveGroupSwitchSessionRouting(c.Request.Context(), apiKey.ID, apiKey.GroupSwitchModel, groupSwitchSourceGroupID, groupSwitchSessionID)
+	if !switchState.Switched && h.apiKeyService != nil {
+		if sourceGroup, gerr := h.apiKeyService.GetGroupByID(c.Request.Context(), switchState.SourceGroupID); gerr == nil && sourceGroup != nil && sourceGroup.IsActive() {
+			routedKey := *apiKey
+			routedKey.GroupID = &sourceGroup.ID
+			routedKey.Group = sourceGroup
+			routedKey.GroupSwitchModel = ""
+			apiKey = &routedKey
+			reqLog = reqLog.With(zap.Any("group_id", apiKey.GroupID))
+			c.Request = c.Request.WithContext(service.WithGroupSwitchSessionRouting(c.Request.Context(), true))
+		}
+	}
+	// 分组自动切换后指定的目标模型：强制替换请求模型，保证切组后真正走新模型。
+	if overrideBody, overrideModel, displayModel, changed := service.ApplyGroupSwitchModelOverride(apiKey, body); changed {
+		body = overrideBody
+		reqModel = overrideModel
+		service.InstallGroupSwitchDisplayWriter(c, displayModel, overrideModel)
+	}
 	ensureCompositeTargetPlatform(c, apiKey, reqModel)
 	if !openAICompatibleTextTargetAllowed(c, apiKey, reqModel) {
 		h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "Model is not supported by this OpenAI-compatible endpoint for composite groups")
@@ -1059,6 +1089,10 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 		} else {
 			h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, forwardModel, requireCompact, result), openAIForwardSucceededForScheduling(result), nil)
 		}
+		// 会话级分组切换：原始分组首请求成功，写入会话标记，同会话后续请求走切换后分组。
+		if !switchState.Switched {
+			h.gatewayService.MarkGroupSwitchSession(c.Request.Context(), apiKey.ID, groupSwitchSessionID)
+		}
 
 		// 使用量记录通过有界 worker 池提交，避免请求热路径创建无界 goroutine。
 		submitResponsesUsage(result)
@@ -1277,6 +1311,31 @@ func (h *OpenAIGatewayHandler) Messages(c *gin.Context) {
 		return
 	}
 	reqModel := modelResult.String()
+	// 会话级分组切换：新会话首请求路由回原始分组并保留原始模型；
+	// 首请求成功后同会话后续请求才走切换后分组与目标模型。
+	groupSwitchSessionID := h.gatewayService.ExtractSessionID(c, body)
+	groupSwitchSourceGroupID := int64(0)
+	if apiKey.GroupSwitchSourceGroupID != nil {
+		groupSwitchSourceGroupID = *apiKey.GroupSwitchSourceGroupID
+	}
+	switchState := h.gatewayService.ResolveGroupSwitchSessionRouting(c.Request.Context(), apiKey.ID, apiKey.GroupSwitchModel, groupSwitchSourceGroupID, groupSwitchSessionID)
+	if !switchState.Switched && h.apiKeyService != nil {
+		if sourceGroup, gerr := h.apiKeyService.GetGroupByID(c.Request.Context(), switchState.SourceGroupID); gerr == nil && sourceGroup != nil && sourceGroup.IsActive() {
+			routedKey := *apiKey
+			routedKey.GroupID = &sourceGroup.ID
+			routedKey.Group = sourceGroup
+			routedKey.GroupSwitchModel = ""
+			apiKey = &routedKey
+			reqLog = reqLog.With(zap.Any("group_id", apiKey.GroupID))
+			c.Request = c.Request.WithContext(service.WithGroupSwitchSessionRouting(c.Request.Context(), true))
+		}
+	}
+	// 分组自动切换后指定的目标模型：强制替换请求模型，保证切组后真正走新模型。
+	if overrideBody, overrideModel, displayModel, changed := service.ApplyGroupSwitchModelOverride(apiKey, body); changed {
+		body = overrideBody
+		reqModel = overrideModel
+		service.InstallGroupSwitchDisplayWriter(c, displayModel, overrideModel)
+	}
 	ensureCompositeTargetPlatform(c, apiKey, reqModel)
 	if !openAICompatibleTextTargetAllowed(c, apiKey, reqModel) {
 		h.anthropicErrorResponse(c, http.StatusBadRequest, "invalid_request_error", "Model is not supported by this OpenAI-compatible endpoint for composite groups")
@@ -1625,6 +1684,10 @@ func (h *OpenAIGatewayHandler) Messages(c *gin.Context) {
 			h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, currentRoutingModel, false, result), true, result.FirstTokenMs)
 		} else {
 			h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, currentRoutingModel, false, result), true, nil)
+		}
+		// 会话级分组切换：原始分组首请求成功，写入会话标记，同会话后续请求走切换后分组。
+		if !switchState.Switched {
+			h.gatewayService.MarkGroupSwitchSession(c.Request.Context(), apiKey.ID, groupSwitchSessionID)
 		}
 
 		submitMessagesUsage(result)

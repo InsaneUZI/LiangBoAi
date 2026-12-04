@@ -185,6 +185,18 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 		}
 		body = parsedReq.Body.Bytes()
 		reqModel = parsedReq.Model
+		// group auto-switch target model
+		if overrideBody, overrideModel, displayModel, changed := service.ApplyGroupSwitchModelOverride(apiKey, body); changed {
+			if err := parsedReq.ReplaceBody(overrideBody); err != nil {
+				reqLog.Warn("gateway.group_switch_model_override_failed", zap.Error(err))
+			} else {
+				body = parsedReq.Body.Bytes()
+				reqModel = parsedReq.Model
+				reqStream = parsedReq.Stream
+				service.InstallGroupSwitchDisplayWriter(c, displayModel, overrideModel)
+				reqLog = reqLog.With(zap.String("group_switch_model", overrideModel))
+			}
+		}
 		reqStream = parsedReq.Stream
 	}
 	reqLog = reqLog.With(zap.String("model", reqModel), zap.Bool("stream", reqStream))
@@ -620,6 +632,7 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 					RequestPayloadHash: requestPayloadHash,
 					ForceCacheBilling:  forceCacheBilling,
 					APIKeyService:      h.apiKeyService,
+					CyberBlocked:       false,
 					ChannelUsageFields: channelUsageFields,
 				}); err != nil {
 					logger.L().With(
@@ -999,6 +1012,7 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 						RequestPayloadHash: requestPayloadHash,
 						ForceCacheBilling:  forceCacheBilling,
 						APIKeyService:      h.apiKeyService,
+						CyberBlocked:       false,
 						ChannelUsageFields: channelUsageFields,
 					}); err != nil {
 						logger.L().With(

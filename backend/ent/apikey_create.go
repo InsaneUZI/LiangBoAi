@@ -265,6 +265,62 @@ func (_c *APIKeyCreate) SetNillableUsage7d(v *float64) *APIKeyCreate {
 	return _c
 }
 
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (_c *APIKeyCreate) SetGroupSwitchCount(v int) *APIKeyCreate {
+	_c.mutation.SetGroupSwitchCount(v)
+	return _c
+}
+
+// SetNillableGroupSwitchCount sets the "group_switch_count" field if the given value is not nil.
+func (_c *APIKeyCreate) SetNillableGroupSwitchCount(v *int) *APIKeyCreate {
+	if v != nil {
+		_c.SetGroupSwitchCount(*v)
+	}
+	return _c
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (_c *APIKeyCreate) SetGroupSwitchCountGroupID(v int64) *APIKeyCreate {
+	_c.mutation.SetGroupSwitchCountGroupID(v)
+	return _c
+}
+
+// SetNillableGroupSwitchCountGroupID sets the "group_switch_count_group_id" field if the given value is not nil.
+func (_c *APIKeyCreate) SetNillableGroupSwitchCountGroupID(v *int64) *APIKeyCreate {
+	if v != nil {
+		_c.SetGroupSwitchCountGroupID(*v)
+	}
+	return _c
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (_c *APIKeyCreate) SetGroupSwitchModel(v string) *APIKeyCreate {
+	_c.mutation.SetGroupSwitchModel(v)
+	return _c
+}
+
+// SetNillableGroupSwitchModel sets the "group_switch_model" field if the given value is not nil.
+func (_c *APIKeyCreate) SetNillableGroupSwitchModel(v *string) *APIKeyCreate {
+	if v != nil {
+		_c.SetGroupSwitchModel(*v)
+	}
+	return _c
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (_c *APIKeyCreate) SetGroupSwitchSourceGroupID(v int64) *APIKeyCreate {
+	_c.mutation.SetGroupSwitchSourceGroupID(v)
+	return _c
+}
+
+// SetNillableGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field if the given value is not nil.
+func (_c *APIKeyCreate) SetNillableGroupSwitchSourceGroupID(v *int64) *APIKeyCreate {
+	if v != nil {
+		_c.SetGroupSwitchSourceGroupID(*v)
+	}
+	return _c
+}
+
 // SetWindow5hStart sets the "window_5h_start" field.
 func (_c *APIKeyCreate) SetWindow5hStart(v time.Time) *APIKeyCreate {
 	_c.mutation.SetWindow5hStart(v)
@@ -419,6 +475,14 @@ func (_c *APIKeyCreate) defaults() error {
 		v := apikey.DefaultUsage7d
 		_c.mutation.SetUsage7d(v)
 	}
+	if _, ok := _c.mutation.GroupSwitchCount(); !ok {
+		v := apikey.DefaultGroupSwitchCount
+		_c.mutation.SetGroupSwitchCount(v)
+	}
+	if _, ok := _c.mutation.GroupSwitchModel(); !ok {
+		v := apikey.DefaultGroupSwitchModel
+		_c.mutation.SetGroupSwitchModel(v)
+	}
 	return nil
 }
 
@@ -480,6 +544,12 @@ func (_c *APIKeyCreate) check() error {
 	}
 	if _, ok := _c.mutation.Usage7d(); !ok {
 		return &ValidationError{Name: "usage_7d", err: errors.New(`ent: missing required field "APIKey.usage_7d"`)}
+	}
+	if _, ok := _c.mutation.GroupSwitchCount(); !ok {
+		return &ValidationError{Name: "group_switch_count", err: errors.New(`ent: missing required field "APIKey.group_switch_count"`)}
+	}
+	if _, ok := _c.mutation.GroupSwitchModel(); !ok {
+		return &ValidationError{Name: "group_switch_model", err: errors.New(`ent: missing required field "APIKey.group_switch_model"`)}
 	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "APIKey.user"`)}
@@ -582,6 +652,22 @@ func (_c *APIKeyCreate) createSpec() (*APIKey, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Usage7d(); ok {
 		_spec.SetField(apikey.FieldUsage7d, field.TypeFloat64, value)
 		_node.Usage7d = value
+	}
+	if value, ok := _c.mutation.GroupSwitchCount(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchCount, field.TypeInt, value)
+		_node.GroupSwitchCount = value
+	}
+	if value, ok := _c.mutation.GroupSwitchCountGroupID(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64, value)
+		_node.GroupSwitchCountGroupID = &value
+	}
+	if value, ok := _c.mutation.GroupSwitchModel(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchModel, field.TypeString, value)
+		_node.GroupSwitchModel = value
+	}
+	if value, ok := _c.mutation.GroupSwitchSourceGroupID(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64, value)
+		_node.GroupSwitchSourceGroupID = &value
 	}
 	if value, ok := _c.mutation.Window5hStart(); ok {
 		_spec.SetField(apikey.FieldWindow5hStart, field.TypeTime, value)
@@ -1006,6 +1092,84 @@ func (u *APIKeyUpsert) UpdateUsage7d() *APIKeyUpsert {
 // AddUsage7d adds v to the "usage_7d" field.
 func (u *APIKeyUpsert) AddUsage7d(v float64) *APIKeyUpsert {
 	u.Add(apikey.FieldUsage7d, v)
+	return u
+}
+
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (u *APIKeyUpsert) SetGroupSwitchCount(v int) *APIKeyUpsert {
+	u.Set(apikey.FieldGroupSwitchCount, v)
+	return u
+}
+
+// UpdateGroupSwitchCount sets the "group_switch_count" field to the value that was provided on create.
+func (u *APIKeyUpsert) UpdateGroupSwitchCount() *APIKeyUpsert {
+	u.SetExcluded(apikey.FieldGroupSwitchCount)
+	return u
+}
+
+// AddGroupSwitchCount adds v to the "group_switch_count" field.
+func (u *APIKeyUpsert) AddGroupSwitchCount(v int) *APIKeyUpsert {
+	u.Add(apikey.FieldGroupSwitchCount, v)
+	return u
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (u *APIKeyUpsert) SetGroupSwitchCountGroupID(v int64) *APIKeyUpsert {
+	u.Set(apikey.FieldGroupSwitchCountGroupID, v)
+	return u
+}
+
+// UpdateGroupSwitchCountGroupID sets the "group_switch_count_group_id" field to the value that was provided on create.
+func (u *APIKeyUpsert) UpdateGroupSwitchCountGroupID() *APIKeyUpsert {
+	u.SetExcluded(apikey.FieldGroupSwitchCountGroupID)
+	return u
+}
+
+// AddGroupSwitchCountGroupID adds v to the "group_switch_count_group_id" field.
+func (u *APIKeyUpsert) AddGroupSwitchCountGroupID(v int64) *APIKeyUpsert {
+	u.Add(apikey.FieldGroupSwitchCountGroupID, v)
+	return u
+}
+
+// ClearGroupSwitchCountGroupID clears the value of the "group_switch_count_group_id" field.
+func (u *APIKeyUpsert) ClearGroupSwitchCountGroupID() *APIKeyUpsert {
+	u.SetNull(apikey.FieldGroupSwitchCountGroupID)
+	return u
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (u *APIKeyUpsert) SetGroupSwitchModel(v string) *APIKeyUpsert {
+	u.Set(apikey.FieldGroupSwitchModel, v)
+	return u
+}
+
+// UpdateGroupSwitchModel sets the "group_switch_model" field to the value that was provided on create.
+func (u *APIKeyUpsert) UpdateGroupSwitchModel() *APIKeyUpsert {
+	u.SetExcluded(apikey.FieldGroupSwitchModel)
+	return u
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (u *APIKeyUpsert) SetGroupSwitchSourceGroupID(v int64) *APIKeyUpsert {
+	u.Set(apikey.FieldGroupSwitchSourceGroupID, v)
+	return u
+}
+
+// UpdateGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field to the value that was provided on create.
+func (u *APIKeyUpsert) UpdateGroupSwitchSourceGroupID() *APIKeyUpsert {
+	u.SetExcluded(apikey.FieldGroupSwitchSourceGroupID)
+	return u
+}
+
+// AddGroupSwitchSourceGroupID adds v to the "group_switch_source_group_id" field.
+func (u *APIKeyUpsert) AddGroupSwitchSourceGroupID(v int64) *APIKeyUpsert {
+	u.Add(apikey.FieldGroupSwitchSourceGroupID, v)
+	return u
+}
+
+// ClearGroupSwitchSourceGroupID clears the value of the "group_switch_source_group_id" field.
+func (u *APIKeyUpsert) ClearGroupSwitchSourceGroupID() *APIKeyUpsert {
+	u.SetNull(apikey.FieldGroupSwitchSourceGroupID)
 	return u
 }
 
@@ -1469,6 +1633,97 @@ func (u *APIKeyUpsertOne) AddUsage7d(v float64) *APIKeyUpsertOne {
 func (u *APIKeyUpsertOne) UpdateUsage7d() *APIKeyUpsertOne {
 	return u.Update(func(s *APIKeyUpsert) {
 		s.UpdateUsage7d()
+	})
+}
+
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (u *APIKeyUpsertOne) SetGroupSwitchCount(v int) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchCount(v)
+	})
+}
+
+// AddGroupSwitchCount adds v to the "group_switch_count" field.
+func (u *APIKeyUpsertOne) AddGroupSwitchCount(v int) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.AddGroupSwitchCount(v)
+	})
+}
+
+// UpdateGroupSwitchCount sets the "group_switch_count" field to the value that was provided on create.
+func (u *APIKeyUpsertOne) UpdateGroupSwitchCount() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchCount()
+	})
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (u *APIKeyUpsertOne) SetGroupSwitchCountGroupID(v int64) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchCountGroupID(v)
+	})
+}
+
+// AddGroupSwitchCountGroupID adds v to the "group_switch_count_group_id" field.
+func (u *APIKeyUpsertOne) AddGroupSwitchCountGroupID(v int64) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.AddGroupSwitchCountGroupID(v)
+	})
+}
+
+// UpdateGroupSwitchCountGroupID sets the "group_switch_count_group_id" field to the value that was provided on create.
+func (u *APIKeyUpsertOne) UpdateGroupSwitchCountGroupID() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchCountGroupID()
+	})
+}
+
+// ClearGroupSwitchCountGroupID clears the value of the "group_switch_count_group_id" field.
+func (u *APIKeyUpsertOne) ClearGroupSwitchCountGroupID() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.ClearGroupSwitchCountGroupID()
+	})
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (u *APIKeyUpsertOne) SetGroupSwitchModel(v string) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchModel(v)
+	})
+}
+
+// UpdateGroupSwitchModel sets the "group_switch_model" field to the value that was provided on create.
+func (u *APIKeyUpsertOne) UpdateGroupSwitchModel() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchModel()
+	})
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (u *APIKeyUpsertOne) SetGroupSwitchSourceGroupID(v int64) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchSourceGroupID(v)
+	})
+}
+
+// AddGroupSwitchSourceGroupID adds v to the "group_switch_source_group_id" field.
+func (u *APIKeyUpsertOne) AddGroupSwitchSourceGroupID(v int64) *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.AddGroupSwitchSourceGroupID(v)
+	})
+}
+
+// UpdateGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field to the value that was provided on create.
+func (u *APIKeyUpsertOne) UpdateGroupSwitchSourceGroupID() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchSourceGroupID()
+	})
+}
+
+// ClearGroupSwitchSourceGroupID clears the value of the "group_switch_source_group_id" field.
+func (u *APIKeyUpsertOne) ClearGroupSwitchSourceGroupID() *APIKeyUpsertOne {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.ClearGroupSwitchSourceGroupID()
 	})
 }
 
@@ -2107,6 +2362,97 @@ func (u *APIKeyUpsertBulk) AddUsage7d(v float64) *APIKeyUpsertBulk {
 func (u *APIKeyUpsertBulk) UpdateUsage7d() *APIKeyUpsertBulk {
 	return u.Update(func(s *APIKeyUpsert) {
 		s.UpdateUsage7d()
+	})
+}
+
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (u *APIKeyUpsertBulk) SetGroupSwitchCount(v int) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchCount(v)
+	})
+}
+
+// AddGroupSwitchCount adds v to the "group_switch_count" field.
+func (u *APIKeyUpsertBulk) AddGroupSwitchCount(v int) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.AddGroupSwitchCount(v)
+	})
+}
+
+// UpdateGroupSwitchCount sets the "group_switch_count" field to the value that was provided on create.
+func (u *APIKeyUpsertBulk) UpdateGroupSwitchCount() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchCount()
+	})
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (u *APIKeyUpsertBulk) SetGroupSwitchCountGroupID(v int64) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchCountGroupID(v)
+	})
+}
+
+// AddGroupSwitchCountGroupID adds v to the "group_switch_count_group_id" field.
+func (u *APIKeyUpsertBulk) AddGroupSwitchCountGroupID(v int64) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.AddGroupSwitchCountGroupID(v)
+	})
+}
+
+// UpdateGroupSwitchCountGroupID sets the "group_switch_count_group_id" field to the value that was provided on create.
+func (u *APIKeyUpsertBulk) UpdateGroupSwitchCountGroupID() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchCountGroupID()
+	})
+}
+
+// ClearGroupSwitchCountGroupID clears the value of the "group_switch_count_group_id" field.
+func (u *APIKeyUpsertBulk) ClearGroupSwitchCountGroupID() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.ClearGroupSwitchCountGroupID()
+	})
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (u *APIKeyUpsertBulk) SetGroupSwitchModel(v string) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchModel(v)
+	})
+}
+
+// UpdateGroupSwitchModel sets the "group_switch_model" field to the value that was provided on create.
+func (u *APIKeyUpsertBulk) UpdateGroupSwitchModel() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchModel()
+	})
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (u *APIKeyUpsertBulk) SetGroupSwitchSourceGroupID(v int64) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.SetGroupSwitchSourceGroupID(v)
+	})
+}
+
+// AddGroupSwitchSourceGroupID adds v to the "group_switch_source_group_id" field.
+func (u *APIKeyUpsertBulk) AddGroupSwitchSourceGroupID(v int64) *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.AddGroupSwitchSourceGroupID(v)
+	})
+}
+
+// UpdateGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field to the value that was provided on create.
+func (u *APIKeyUpsertBulk) UpdateGroupSwitchSourceGroupID() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.UpdateGroupSwitchSourceGroupID()
+	})
+}
+
+// ClearGroupSwitchSourceGroupID clears the value of the "group_switch_source_group_id" field.
+func (u *APIKeyUpsertBulk) ClearGroupSwitchSourceGroupID() *APIKeyUpsertBulk {
+	return u.Update(func(s *APIKeyUpsert) {
+		s.ClearGroupSwitchSourceGroupID()
 	})
 }
 

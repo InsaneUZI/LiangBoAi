@@ -848,6 +848,7 @@ func (h *GatewayHandler) GeminiV1BetaModels(c *gin.Context) {
 				RequestPayloadHash: requestPayloadHash,
 				ForceCacheBilling:  forceCacheBilling,
 				APIKeyService:      h.apiKeyService,
+							CyberBlocked:       false,
 				SessionID:          sessionID,
 				ChannelUsageFields: channelUsageFields,
 			}); err != nil {

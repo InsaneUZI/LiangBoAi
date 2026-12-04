@@ -81,4 +81,11 @@ const (
 
 	// ClaudeCodeVersion stores the extracted Claude Code version from User-Agent (e.g. "2.1.22")
 	ClaudeCodeVersion Key = "ctx_claude_code_version"
+	// GroupSwitchOriginalModel 是分组自动切换改写请求模型前，客户端原始请求的模型名。
+	// 用于让计费与用量日志按切换前的分组模型结算，而不是切换后的目标模型。
+	GroupSwitchOriginalModel Key = "ctx_group_switch_original_model"
+
+	// GroupSwitchSessionRouting 标识当前请求处于会话级分组切换的『原始分组首请求』阶段。
+	// 为 true 时，请求应路由回切换前的原始分组并使用原始模型，而不是切换后的目标分组。
+	GroupSwitchSessionRouting Key = "ctx_group_switch_session_routing"
 )

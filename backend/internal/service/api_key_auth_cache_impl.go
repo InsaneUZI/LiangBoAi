@@ -14,7 +14,7 @@ import (
 	"github.com/dgraph-io/ristretto"
 )
 
-const apiKeyAuthSnapshotVersion = 28 // v28: group force_openai_ultrafast (OpenAI gateway reads it from ctx)
+const apiKeyAuthSnapshotVersion = 29 // v29: group auto_switch fields (RecordGroupAutoSwitch reads them from auth snapshot)
 
 type apiKeyAuthCacheConfig struct {
 	l1Size        int
@@ -350,6 +350,8 @@ func (s *APIKeyService) snapshotFromAPIKey(ctx context.Context, apiKey *APIKey) 
 		RateLimit5h: apiKey.RateLimit5h,
 		RateLimit1d: apiKey.RateLimit1d,
 		RateLimit7d: apiKey.RateLimit7d,
+		GroupSwitchModel: apiKey.GroupSwitchModel,
+		GroupSwitchSourceGroupID: apiKey.GroupSwitchSourceGroupID,
 		User: APIKeyAuthUserSnapshot{
 			ID:                         apiKey.User.ID,
 			Status:                     apiKey.User.Status,
@@ -439,6 +441,10 @@ func (s *APIKeyService) snapshotFromAPIKey(ctx context.Context, apiKey *APIKey) 
 			ProfitMinMargin:                 apiKey.Group.ProfitMinMargin,
 			ProfitSafetyBuffer:              apiKey.Group.ProfitSafetyBuffer,
 			RequirePrivacySet:               apiKey.Group.RequirePrivacySet,
+	AutoSwitchEnabled:               apiKey.Group.AutoSwitchEnabled,
+	AutoSwitchAfterRequests:         apiKey.Group.AutoSwitchAfterRequests,
+	AutoSwitchTargetGroupID:         apiKey.Group.AutoSwitchTargetGroupID,
+	AutoSwitchTargetModel:           apiKey.Group.AutoSwitchTargetModel,
 		}
 	}
 	return snapshot
@@ -463,6 +469,8 @@ func (s *APIKeyService) snapshotToAPIKey(key string, snapshot *APIKeyAuthSnapsho
 		RateLimit5h: snapshot.RateLimit5h,
 		RateLimit1d: snapshot.RateLimit1d,
 		RateLimit7d: snapshot.RateLimit7d,
+		GroupSwitchModel: snapshot.GroupSwitchModel,
+		GroupSwitchSourceGroupID: snapshot.GroupSwitchSourceGroupID,
 		User: &User{
 			ID:                          snapshot.User.ID,
 			Status:                      snapshot.User.Status,
@@ -545,6 +553,10 @@ func (s *APIKeyService) snapshotToAPIKey(key string, snapshot *APIKeyAuthSnapsho
 			ProfitMinMargin:                 snapshot.Group.ProfitMinMargin,
 			ProfitSafetyBuffer:              snapshot.Group.ProfitSafetyBuffer,
 			RequirePrivacySet:               snapshot.Group.RequirePrivacySet,
+	AutoSwitchEnabled:               snapshot.Group.AutoSwitchEnabled,
+	AutoSwitchAfterRequests:         snapshot.Group.AutoSwitchAfterRequests,
+	AutoSwitchTargetGroupID:         snapshot.Group.AutoSwitchTargetGroupID,
+	AutoSwitchTargetModel:           snapshot.Group.AutoSwitchTargetModel,
 		}
 	}
 	s.compileAPIKeyIPRules(apiKey)

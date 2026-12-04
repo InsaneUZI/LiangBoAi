@@ -62,6 +62,12 @@ type APIKey struct {
 	Window5hStart *time.Time // Start of current 5h window
 	Window1dStart *time.Time // Start of current 1d window
 	Window7dStart *time.Time // Start of current 7d window
+	// GroupSwitchModel 分组自动切换时写入的模型覆盖值；非空时网关强制用它替换请求模型。
+	GroupSwitchModel string
+	// GroupSwitchCount 当前分组上累计的成功请求数（仅运维排查用）。
+	GroupSwitchCount int
+	// GroupSwitchSourceGroupID 自动切换前的原始分组 ID；会话级切换时新会话首请求路由回该分组。
+	GroupSwitchSourceGroupID *int64
 }
 
 func (k *APIKey) IsActive() bool {

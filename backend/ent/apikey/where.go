@@ -145,6 +145,26 @@ func Usage7d(v float64) predicate.APIKey {
 	return predicate.APIKey(sql.FieldEQ(FieldUsage7d, v))
 }
 
+// GroupSwitchCount applies equality check predicate on the "group_switch_count" field. It's identical to GroupSwitchCountEQ.
+func GroupSwitchCount(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountGroupID applies equality check predicate on the "group_switch_count_group_id" field. It's identical to GroupSwitchCountGroupIDEQ.
+func GroupSwitchCountGroupID(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchModel applies equality check predicate on the "group_switch_model" field. It's identical to GroupSwitchModelEQ.
+func GroupSwitchModel(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchSourceGroupID applies equality check predicate on the "group_switch_source_group_id" field. It's identical to GroupSwitchSourceGroupIDEQ.
+func GroupSwitchSourceGroupID(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchSourceGroupID, v))
+}
+
 // Window5hStart applies equality check predicate on the "window_5h_start" field. It's identical to Window5hStartEQ.
 func Window5hStart(v time.Time) predicate.APIKey {
 	return predicate.APIKey(sql.FieldEQ(FieldWindow5hStart, v))
@@ -973,6 +993,211 @@ func Usage7dLT(v float64) predicate.APIKey {
 // Usage7dLTE applies the LTE predicate on the "usage_7d" field.
 func Usage7dLTE(v float64) predicate.APIKey {
 	return predicate.APIKey(sql.FieldLTE(FieldUsage7d, v))
+}
+
+// GroupSwitchCountEQ applies the EQ predicate on the "group_switch_count" field.
+func GroupSwitchCountEQ(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountNEQ applies the NEQ predicate on the "group_switch_count" field.
+func GroupSwitchCountNEQ(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNEQ(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountIn applies the In predicate on the "group_switch_count" field.
+func GroupSwitchCountIn(vs ...int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldIn(FieldGroupSwitchCount, vs...))
+}
+
+// GroupSwitchCountNotIn applies the NotIn predicate on the "group_switch_count" field.
+func GroupSwitchCountNotIn(vs ...int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNotIn(FieldGroupSwitchCount, vs...))
+}
+
+// GroupSwitchCountGT applies the GT predicate on the "group_switch_count" field.
+func GroupSwitchCountGT(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGT(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountGTE applies the GTE predicate on the "group_switch_count" field.
+func GroupSwitchCountGTE(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGTE(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountLT applies the LT predicate on the "group_switch_count" field.
+func GroupSwitchCountLT(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLT(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountLTE applies the LTE predicate on the "group_switch_count" field.
+func GroupSwitchCountLTE(v int) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLTE(FieldGroupSwitchCount, v))
+}
+
+// GroupSwitchCountGroupIDEQ applies the EQ predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDEQ(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchCountGroupIDNEQ applies the NEQ predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDNEQ(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNEQ(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchCountGroupIDIn applies the In predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDIn(vs ...int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldIn(FieldGroupSwitchCountGroupID, vs...))
+}
+
+// GroupSwitchCountGroupIDNotIn applies the NotIn predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDNotIn(vs ...int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNotIn(FieldGroupSwitchCountGroupID, vs...))
+}
+
+// GroupSwitchCountGroupIDGT applies the GT predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDGT(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGT(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchCountGroupIDGTE applies the GTE predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDGTE(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGTE(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchCountGroupIDLT applies the LT predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDLT(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLT(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchCountGroupIDLTE applies the LTE predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDLTE(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLTE(FieldGroupSwitchCountGroupID, v))
+}
+
+// GroupSwitchCountGroupIDIsNil applies the IsNil predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDIsNil() predicate.APIKey {
+	return predicate.APIKey(sql.FieldIsNull(FieldGroupSwitchCountGroupID))
+}
+
+// GroupSwitchCountGroupIDNotNil applies the NotNil predicate on the "group_switch_count_group_id" field.
+func GroupSwitchCountGroupIDNotNil() predicate.APIKey {
+	return predicate.APIKey(sql.FieldNotNull(FieldGroupSwitchCountGroupID))
+}
+
+// GroupSwitchModelEQ applies the EQ predicate on the "group_switch_model" field.
+func GroupSwitchModelEQ(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelNEQ applies the NEQ predicate on the "group_switch_model" field.
+func GroupSwitchModelNEQ(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNEQ(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelIn applies the In predicate on the "group_switch_model" field.
+func GroupSwitchModelIn(vs ...string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldIn(FieldGroupSwitchModel, vs...))
+}
+
+// GroupSwitchModelNotIn applies the NotIn predicate on the "group_switch_model" field.
+func GroupSwitchModelNotIn(vs ...string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNotIn(FieldGroupSwitchModel, vs...))
+}
+
+// GroupSwitchModelGT applies the GT predicate on the "group_switch_model" field.
+func GroupSwitchModelGT(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGT(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelGTE applies the GTE predicate on the "group_switch_model" field.
+func GroupSwitchModelGTE(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGTE(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelLT applies the LT predicate on the "group_switch_model" field.
+func GroupSwitchModelLT(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLT(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelLTE applies the LTE predicate on the "group_switch_model" field.
+func GroupSwitchModelLTE(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLTE(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelContains applies the Contains predicate on the "group_switch_model" field.
+func GroupSwitchModelContains(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldContains(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelHasPrefix applies the HasPrefix predicate on the "group_switch_model" field.
+func GroupSwitchModelHasPrefix(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldHasPrefix(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelHasSuffix applies the HasSuffix predicate on the "group_switch_model" field.
+func GroupSwitchModelHasSuffix(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldHasSuffix(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelEqualFold applies the EqualFold predicate on the "group_switch_model" field.
+func GroupSwitchModelEqualFold(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEqualFold(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchModelContainsFold applies the ContainsFold predicate on the "group_switch_model" field.
+func GroupSwitchModelContainsFold(v string) predicate.APIKey {
+	return predicate.APIKey(sql.FieldContainsFold(FieldGroupSwitchModel, v))
+}
+
+// GroupSwitchSourceGroupIDEQ applies the EQ predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDEQ(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldEQ(FieldGroupSwitchSourceGroupID, v))
+}
+
+// GroupSwitchSourceGroupIDNEQ applies the NEQ predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDNEQ(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNEQ(FieldGroupSwitchSourceGroupID, v))
+}
+
+// GroupSwitchSourceGroupIDIn applies the In predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDIn(vs ...int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldIn(FieldGroupSwitchSourceGroupID, vs...))
+}
+
+// GroupSwitchSourceGroupIDNotIn applies the NotIn predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDNotIn(vs ...int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldNotIn(FieldGroupSwitchSourceGroupID, vs...))
+}
+
+// GroupSwitchSourceGroupIDGT applies the GT predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDGT(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGT(FieldGroupSwitchSourceGroupID, v))
+}
+
+// GroupSwitchSourceGroupIDGTE applies the GTE predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDGTE(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldGTE(FieldGroupSwitchSourceGroupID, v))
+}
+
+// GroupSwitchSourceGroupIDLT applies the LT predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDLT(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLT(FieldGroupSwitchSourceGroupID, v))
+}
+
+// GroupSwitchSourceGroupIDLTE applies the LTE predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDLTE(v int64) predicate.APIKey {
+	return predicate.APIKey(sql.FieldLTE(FieldGroupSwitchSourceGroupID, v))
+}
+
+// GroupSwitchSourceGroupIDIsNil applies the IsNil predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDIsNil() predicate.APIKey {
+	return predicate.APIKey(sql.FieldIsNull(FieldGroupSwitchSourceGroupID))
+}
+
+// GroupSwitchSourceGroupIDNotNil applies the NotNil predicate on the "group_switch_source_group_id" field.
+func GroupSwitchSourceGroupIDNotNil() predicate.APIKey {
+	return predicate.APIKey(sql.FieldNotNull(FieldGroupSwitchSourceGroupID))
 }
 
 // Window5hStartEQ applies the EQ predicate on the "window_5h_start" field.

@@ -286,6 +286,11 @@ func applyAccountStatsCost(
 	upstreamPriceFactor float64,
 ) {
 	model := upstreamModel
+		// 分组切换场景：上游模型是切换后的目标模型，通常不在定价目录中；
+		// 账号统计查价改用客户端原始请求模型，避免落入回退定价警告。
+		if switched := groupSwitchOriginalModel(ctx); switched != "" {
+			model = switched
+		}
 	if model == "" {
 		model = requestedModel
 	}

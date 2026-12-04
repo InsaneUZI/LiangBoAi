@@ -576,3 +576,38 @@ func (c *gatewayCache) MarkLiveCallClosed(ctx context.Context, callHash string, 
 	result, err := markLiveCallClosedScript.Run(ctx, c.rdb, []string{liveCallKey(callHash)}, int64(ttl.Seconds())).Int()
 	return result == 1, err
 }
+
+// groupSwitchSessionKey 构造会话级分组切换标记的 Redis key。
+// 标记按 API Key + 会话 ID 隔离：同一会话首请求成功后写入，
+// 后续请求据此判断是否已切换到目标分组。
+func groupSwitchSessionKey(apiKeyID int64, sessionID string) string {
+	return fmt.Sprintf("group_switch_session:%d:%s", apiKeyID, sessionID)
+}
+
+// GroupSwitchSessionExists 查询会话级分组切换标记是否已存在。
+// Redis 返回 redis.Nil 视为标记缺失（返回 false, nil），
+// 其余错误原样返回，由调用方决定保守策略。
+func (c *gatewayCache) GroupSwitchSessionExists(ctx context.Context, apiKeyID int64, sessionID string) (bool, error) {
+	if c == nil || c.rdb == nil {
+		return false, errors.New("gateway cache unavailable")
+	}
+	if apiKeyID <= 0 || sessionID == "" {
+		return false, nil
+	}
+	exists, err := c.rdb.Exists(ctx, groupSwitchSessionKey(apiKeyID, sessionID)).Result()
+	if err != nil {
+		return false, err
+	}
+	return exists > 0, nil
+}
+
+// SetGroupSwitchSession 写入会话级分组切换标记，在原始分组首请求成功后调用。
+func (c *gatewayCache) SetGroupSwitchSession(ctx context.Context, apiKeyID int64, sessionID string, ttl time.Duration) error {
+	if c == nil || c.rdb == nil {
+		return errors.New("gateway cache unavailable")
+	}
+	if apiKeyID <= 0 || sessionID == "" {
+		return nil
+	}
+	return c.rdb.Set(ctx, groupSwitchSessionKey(apiKeyID, sessionID), 1, ttl).Err()
+}

@@ -75,6 +75,31 @@ func (h *OpenAIGatewayHandler) ChatCompletions(c *gin.Context) {
 		return
 	}
 	reqModel := modelResult.String()
+	// 会话级分组切换：新会话首请求路由回原始分组并保留原始模型；
+	// 首请求成功后同会话后续请求才走切换后分组与目标模型。
+	groupSwitchSessionID := h.gatewayService.ExtractSessionID(c, body)
+	groupSwitchSourceGroupID := int64(0)
+	if apiKey.GroupSwitchSourceGroupID != nil {
+		groupSwitchSourceGroupID = *apiKey.GroupSwitchSourceGroupID
+	}
+	switchState := h.gatewayService.ResolveGroupSwitchSessionRouting(c.Request.Context(), apiKey.ID, apiKey.GroupSwitchModel, groupSwitchSourceGroupID, groupSwitchSessionID)
+	if !switchState.Switched && h.apiKeyService != nil {
+		if sourceGroup, gerr := h.apiKeyService.GetGroupByID(c.Request.Context(), switchState.SourceGroupID); gerr == nil && sourceGroup != nil && sourceGroup.IsActive() {
+			routedKey := *apiKey
+			routedKey.GroupID = &sourceGroup.ID
+			routedKey.Group = sourceGroup
+			routedKey.GroupSwitchModel = ""
+			apiKey = &routedKey
+			reqLog = reqLog.With(zap.Any("group_id", apiKey.GroupID))
+			c.Request = c.Request.WithContext(service.WithGroupSwitchSessionRouting(c.Request.Context(), true))
+		}
+	}
+	// 分组自动切换后指定的目标模型：强制替换请求模型，保证切组后真正走新模型。
+	if overrideBody, overrideModel, displayModel, changed := service.ApplyGroupSwitchModelOverride(apiKey, body); changed {
+		body = overrideBody
+		reqModel = overrideModel
+		service.InstallGroupSwitchDisplayWriter(c, displayModel, overrideModel)
+	}
 	ensureCompositeTargetPlatform(c, apiKey, reqModel)
 	if !openAICompatibleTextTargetAllowed(c, apiKey, reqModel) {
 		h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "Model is not supported by this OpenAI-compatible endpoint for composite groups")
@@ -419,6 +444,10 @@ func (h *OpenAIGatewayHandler) ChatCompletions(c *gin.Context) {
 			h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, reqModel, false, result), true, result.FirstTokenMs)
 		} else {
 			h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, reqModel, false, result), true, nil)
+		}
+		// 会话级分组切换：原始分组首请求成功，写入会话标记，同会话后续请求走切换后分组。
+		if !switchState.Switched {
+			h.gatewayService.MarkGroupSwitchSession(c.Request.Context(), apiKey.ID, groupSwitchSessionID)
 		}
 
 		submitChatUsage(result)

@@ -166,6 +166,10 @@ func GroupFromServiceAdmin(g *service.Group) *AdminGroup {
 		AccountCount:                g.AccountCount,
 		ActiveAccountCount:          g.ActiveAccountCount,
 		RateLimitedAccountCount:     g.RateLimitedAccountCount,
+		AutoSwitchEnabled:           g.AutoSwitchEnabled,
+		AutoSwitchAfterRequests:     g.AutoSwitchAfterRequests,
+		AutoSwitchTargetGroupID:     g.AutoSwitchTargetGroupID,
+		AutoSwitchTargetModel:       g.AutoSwitchTargetModel,
 		SortOrder:                   g.SortOrder,
 	}
 	if len(g.AccountGroups) > 0 {

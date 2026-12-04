@@ -301,6 +301,23 @@ func (Group) Fields() []ent.Field {
 			SchemaType(map[string]string{dialect.Postgres: "jsonb"}).
 			Comment("OpenAI reasoning effort 自定义映射；可按模型精确名、前缀或后缀限定，先映射再应用上限"),
 
+		// 自动切换分组（管理员配置，普通用户无感知）：
+		// 当 API Key 在本分组累计成功请求达到 N 次后，自动把该 Key 切到目标分组。
+		// 计数按 Key 维度、仅统计成功请求，切走后保持不变。
+		field.Bool("auto_switch_enabled").
+			Default(false).
+			Comment("是否启用分组自动切换：本分组成功请求达到阈值后把 API Key 切到目标分组"),
+		field.Int("auto_switch_after_requests").
+			Default(0).
+			Comment("自动切换阈值：API Key 在本分组的累计成功请求数，<=0 表示不切换"),
+		field.Int64("auto_switch_target_group_id").
+			Optional().
+			Nillable().
+			Comment("自动切换的目标分组 ID"),
+		field.String("auto_switch_target_model").
+			Default("").
+			Comment("自动切换生效后强制使用的模型名；空字符串表示只切分组、不改模型"),
+
 		// 分组利润控制（migration 192/193）：openai/anthropic/gemini/grok/antigravity
 		// 的 token 分组可启用，composite 分组不能直接启用。
 		field.Bool("profit_control_enabled").

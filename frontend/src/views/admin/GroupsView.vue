@@ -1260,6 +1260,73 @@
           </div>
         </div>
 
+        <!-- 分组自动切换（管理员配置，普通用户不感知） -->
+        <div class="border-t pt-4">
+          <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <input
+              v-model="createForm.auto_switch_enabled"
+              type="checkbox"
+              class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span>{{ t("admin.groups.autoSwitch.enable") }}</span>
+          </label>
+          <p class="mb-3 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+            {{
+              createForm.auto_switch_enabled
+                ? t("admin.groups.autoSwitch.enabledHint")
+                : t("admin.groups.autoSwitch.disabledHint")
+            }}
+          </p>
+          <div
+            v-if="createForm.auto_switch_enabled"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            <div>
+              <label class="input-label">{{
+                t("admin.groups.autoSwitch.afterRequests")
+              }}</label>
+              <input
+                v-model.number="createForm.auto_switch_after_requests"
+                type="number"
+                step="1"
+                min="1"
+                class="input"
+                placeholder="5"
+              />
+              <p class="input-hint">
+                {{ t("admin.groups.autoSwitch.afterRequestsHint") }}
+              </p>
+            </div>
+            <div>
+              <label class="input-label">{{
+                t("admin.groups.autoSwitch.targetGroup")
+              }}</label>
+              <Select
+                v-model="createForm.auto_switch_target_group_id"
+                :options="autoSwitchTargetGroupOptions"
+                :placeholder="t('admin.groups.autoSwitch.noTarget')"
+              />
+              <p class="input-hint">
+                {{ t("admin.groups.autoSwitch.targetGroupHint") }}
+              </p>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="input-label">{{
+                t("admin.groups.autoSwitch.targetModel")
+              }}</label>
+              <input
+                v-model="createForm.auto_switch_target_model"
+                type="text"
+                class="input"
+                placeholder="deepseek-v4-pro"
+              />
+              <p class="input-hint">
+                {{ t("admin.groups.autoSwitch.targetModelHint") }}
+              </p>
+            </div>
+          </div>
+        </div>
+
         <!-- 支持的模型系列（仅 antigravity 平台） -->
         <div v-if="createForm.platform === 'antigravity'" class="border-t pt-4">
           <div class="mb-1.5 flex items-center gap-1">
@@ -2852,6 +2919,73 @@
                 placeholder="0"
                 :title="t('admin.groups.profitControl.safetyBufferHint')"
               />
+            </div>
+          </div>
+        </div>
+
+        <!-- 分组自动切换（管理员配置，普通用户不感知） -->
+        <div class="border-t pt-4">
+          <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <input
+              v-model="editForm.auto_switch_enabled"
+              type="checkbox"
+              class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span>{{ t("admin.groups.autoSwitch.enable") }}</span>
+          </label>
+          <p class="mb-3 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+            {{
+              editForm.auto_switch_enabled
+                ? t("admin.groups.autoSwitch.enabledHint")
+                : t("admin.groups.autoSwitch.disabledHint")
+            }}
+          </p>
+          <div
+            v-if="editForm.auto_switch_enabled"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            <div>
+              <label class="input-label">{{
+                t("admin.groups.autoSwitch.afterRequests")
+              }}</label>
+              <input
+                v-model.number="editForm.auto_switch_after_requests"
+                type="number"
+                step="1"
+                min="1"
+                class="input"
+                placeholder="5"
+              />
+              <p class="input-hint">
+                {{ t("admin.groups.autoSwitch.afterRequestsHint") }}
+              </p>
+            </div>
+            <div>
+              <label class="input-label">{{
+                t("admin.groups.autoSwitch.targetGroup")
+              }}</label>
+              <Select
+                v-model="editForm.auto_switch_target_group_id"
+                :options="autoSwitchTargetGroupOptionsForEdit"
+                :placeholder="t('admin.groups.autoSwitch.noTarget')"
+              />
+              <p class="input-hint">
+                {{ t("admin.groups.autoSwitch.targetGroupHint") }}
+              </p>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="input-label">{{
+                t("admin.groups.autoSwitch.targetModel")
+              }}</label>
+              <input
+                v-model="editForm.auto_switch_target_model"
+                type="text"
+                class="input"
+                placeholder="deepseek-v4-pro"
+              />
+              <p class="input-hint">
+                {{ t("admin.groups.autoSwitch.targetModelHint") }}
+              </p>
             </div>
           </div>
         </div>
@@ -4623,6 +4757,41 @@ const fallbackGroupOptionsForEdit = computed(() => {
   return options;
 });
 
+// 自动切换目标分组选项（创建时）：仅可选启用中的标准分组。
+// 订阅分组需要有效订阅，无法静默切过去，因此不进入候选。
+const autoSwitchTargetGroupOptions = computed(() => {
+  const options: { value: number | null; label: string }[] = [
+    { value: null, label: t("admin.groups.autoSwitch.noTarget") },
+  ];
+  groups.value
+    .filter(
+      (g) => g.status === "active" && g.subscription_type !== "subscription",
+    )
+    .forEach((g) => {
+      options.push({ value: g.id, label: g.name });
+    });
+  return options;
+});
+
+// 自动切换目标分组选项（编辑时）- 排除自身
+const autoSwitchTargetGroupOptionsForEdit = computed(() => {
+  const options: { value: number | null; label: string }[] = [
+    { value: null, label: t("admin.groups.autoSwitch.noTarget") },
+  ];
+  const currentId = editingGroup.value?.id;
+  groups.value
+    .filter(
+      (g) =>
+        g.status === "active" &&
+        g.subscription_type !== "subscription" &&
+        g.id !== currentId,
+    )
+    .forEach((g) => {
+      options.push({ value: g.id, label: g.name });
+    });
+  return options;
+});
+
 // 无效请求兜底分组选项（创建时）- 仅包含 anthropic 平台、非订阅且未配置兜底的分组
 const invalidRequestFallbackOptions = computed(() => {
   const options: { value: number | null; label: string }[] = [
@@ -4907,6 +5076,11 @@ const createForm = reactive({
   profit_control_enabled: false,
   profit_min_margin_percent: 0,
   profit_safety_buffer_percent: 0,
+  // 分组自动切换（管理员配置，用户不可感知）
+  auto_switch_enabled: false,
+  auto_switch_after_requests: 5,
+  auto_switch_target_group_id: null as number | null,
+  auto_switch_target_model: '',
   // Claude Code 客户端限制（仅 anthropic 平台使用）
   claude_code_only: false,
   fallback_group_id: null as number | null,
@@ -5275,6 +5449,11 @@ const editForm = reactive({
   profit_control_enabled: false,
   profit_min_margin_percent: 0,
   profit_safety_buffer_percent: 0,
+  // 分组自动切换（管理员配置，用户不可感知）
+  auto_switch_enabled: false,
+  auto_switch_after_requests: 5,
+  auto_switch_target_group_id: null as number | null,
+  auto_switch_target_model: '',
   // Claude Code 客户端限制（仅 anthropic 平台使用）
   claude_code_only: false,
   fallback_group_id: null as number | null,
@@ -5747,6 +5926,10 @@ const closeCreateModal = () => {
   createForm.profit_control_enabled = false;
   createForm.profit_min_margin_percent = 0;
   createForm.profit_safety_buffer_percent = 0;
+  createForm.auto_switch_enabled = false;
+  createForm.auto_switch_after_requests = 5;
+  createForm.auto_switch_target_group_id = null;
+  createForm.auto_switch_target_model = '';
   createForm.claude_code_only = false;
   createForm.fallback_group_id = null;
   createForm.fallback_group_id_on_invalid_request = null;
@@ -5808,6 +5991,28 @@ const validateProfitControlForm = (form: ProfitControlFormState): boolean => {
   return true;
 };
 
+// 自动切换表单校验：开启时必须给出正整数阈值与目标分组，与后端 400 口径一致。
+const validateAutoSwitchForm = (form: {
+  auto_switch_enabled: boolean;
+  auto_switch_after_requests: number | string | null;
+  auto_switch_target_group_id: number | null;
+  auto_switch_target_model: string;
+}): boolean => {
+  if (!form.auto_switch_enabled) {
+    return true;
+  }
+  const after = Number(form.auto_switch_after_requests);
+  if (!Number.isFinite(after) || after <= 0 || !Number.isInteger(after)) {
+    appStore.showError(t("admin.groups.autoSwitch.invalidAfterRequests"));
+    return false;
+  }
+  if (!form.auto_switch_target_group_id) {
+    appStore.showError(t("admin.groups.autoSwitch.targetRequired"));
+    return false;
+  }
+  return true;
+};
+
 const validateGroupReasoningMultipliers = (pricing: PricingFormEntry[]): boolean => {
   for (const entry of pricing) {
     const error = validateReasoningEffortMultipliers(entry.reasoning_effort_multipliers, t);
@@ -5832,6 +6037,9 @@ const handleCreateGroup = async () => {
     return;
   }
   if (!validateProfitControlForm(createForm)) {
+    return;
+  }
+  if (!validateAutoSwitchForm(createForm)) {
     return;
   }
   if (!validateGroupReasoningMultipliers(createForm.model_pricing)) return;
@@ -5914,6 +6122,18 @@ const handleCreateGroup = async () => {
       profit_safety_buffer: percentToDecimal(
         createForm.profit_safety_buffer_percent,
       ),
+      // 自动切换：阈值取整；未启用时不携带目标分组
+      auto_switch_enabled: createForm.auto_switch_enabled,
+      auto_switch_after_requests: Math.max(
+        0,
+        Math.floor(Number(createForm.auto_switch_after_requests) || 0),
+      ),
+      auto_switch_target_group_id: createForm.auto_switch_enabled
+        ? createForm.auto_switch_target_group_id
+        : null,
+      auto_switch_target_model: createForm.auto_switch_enabled
+        ? (createForm.auto_switch_target_model || '').trim()
+        : '',
     };
     delete (requestData as Record<string, unknown>).profit_min_margin_percent;
     delete (requestData as Record<string, unknown>).profit_safety_buffer_percent;
@@ -6051,6 +6271,11 @@ const handleEdit = async (group: AdminGroup) => {
   editForm.profit_safety_buffer_percent = decimalToPercent(
     group.profit_safety_buffer ?? 0,
   );
+  editForm.auto_switch_enabled = group.auto_switch_enabled ?? false;
+  editForm.auto_switch_after_requests = group.auto_switch_after_requests ?? 5;
+  editForm.auto_switch_target_group_id =
+    group.auto_switch_target_group_id ?? null;
+  editForm.auto_switch_target_model = group.auto_switch_target_model ?? '';
   editForm.claude_code_only = group.claude_code_only || false;
   editForm.fallback_group_id = group.fallback_group_id;
   editForm.fallback_group_id_on_invalid_request =
@@ -6181,6 +6406,9 @@ const handleUpdateGroup = async () => {
   if (!validateProfitControlForm(editForm)) {
     return;
   }
+  if (!validateAutoSwitchForm(editForm)) {
+    return;
+  }
   if (!validateGroupReasoningMultipliers(editForm.model_pricing)) return;
   // 模型白名单：开启且没有任何条目时阻止提交，与后端 400 对齐。
   if (
@@ -6279,6 +6507,18 @@ const handleUpdateGroup = async () => {
       profit_safety_buffer: percentToDecimal(
         editForm.profit_safety_buffer_percent,
       ),
+      // 自动切换：阈值取整；未启用时不携带目标分组
+      auto_switch_enabled: editForm.auto_switch_enabled,
+      auto_switch_after_requests: Math.max(
+        0,
+        Math.floor(Number(editForm.auto_switch_after_requests) || 0),
+      ),
+      auto_switch_target_group_id: editForm.auto_switch_enabled
+        ? editForm.auto_switch_target_group_id
+        : null,
+      auto_switch_target_model: editForm.auto_switch_enabled
+        ? (editForm.auto_switch_target_model || '').trim()
+        : '',
     };
     delete (payload as Record<string, unknown>).profit_min_margin_percent;
     delete (payload as Record<string, unknown>).profit_safety_buffer_percent;

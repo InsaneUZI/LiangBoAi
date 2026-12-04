@@ -156,7 +156,11 @@ func createGroupRecord(ctx context.Context, client *dbent.Client, groupIn *servi
 		SetPeakRateMultiplier(groupIn.PeakRateMultiplier).
 		SetProfitControlEnabled(groupIn.ProfitControlEnabled).
 		SetProfitMinMargin(groupIn.ProfitMinMargin).
-		SetProfitSafetyBuffer(groupIn.ProfitSafetyBuffer)
+		SetProfitSafetyBuffer(groupIn.ProfitSafetyBuffer).
+		SetAutoSwitchEnabled(groupIn.AutoSwitchEnabled).
+		SetAutoSwitchAfterRequests(groupIn.AutoSwitchAfterRequests).
+		SetAutoSwitchTargetModel(groupIn.AutoSwitchTargetModel).
+		SetNillableAutoSwitchTargetGroupID(groupIn.AutoSwitchTargetGroupID)
 	if groupIn.DuplicateOperationID != "" {
 		builder = builder.SetDuplicateOperationID(groupIn.DuplicateOperationID)
 	}
@@ -342,7 +346,10 @@ func (r *groupRepository) Update(ctx context.Context, groupIn *service.Group) er
 		SetPeakRateMultiplier(groupIn.PeakRateMultiplier).
 		SetProfitControlEnabled(groupIn.ProfitControlEnabled).
 		SetProfitMinMargin(groupIn.ProfitMinMargin).
-		SetProfitSafetyBuffer(groupIn.ProfitSafetyBuffer)
+		SetProfitSafetyBuffer(groupIn.ProfitSafetyBuffer).
+		SetAutoSwitchEnabled(groupIn.AutoSwitchEnabled).
+		SetAutoSwitchAfterRequests(groupIn.AutoSwitchAfterRequests).
+		SetAutoSwitchTargetModel(groupIn.AutoSwitchTargetModel)
 
 	// 显式处理可空字段：nil 需要 clear，非 nil 需要 set。
 	if groupIn.DailyLimitUSD != nil {
@@ -427,6 +434,12 @@ func (r *groupRepository) Update(ctx context.Context, groupIn *service.Group) er
 		builder = builder.SetFallbackGroupIDOnInvalidRequest(*groupIn.FallbackGroupIDOnInvalidRequest)
 	} else {
 		builder = builder.ClearFallbackGroupIDOnInvalidRequest()
+	}
+	// 处理 AutoSwitchTargetGroupID：nil 时清除，否则设置
+	if groupIn.AutoSwitchTargetGroupID != nil {
+		builder = builder.SetAutoSwitchTargetGroupID(*groupIn.AutoSwitchTargetGroupID)
+	} else {
+		builder = builder.ClearAutoSwitchTargetGroupID()
 	}
 
 	// 处理 ModelRouting：nil 时清除，否则设置

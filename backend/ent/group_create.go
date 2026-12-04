@@ -898,6 +898,62 @@ func (_c *GroupCreate) SetReasoningEffortMappings(v []domain.ReasoningEffortMapp
 	return _c
 }
 
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (_c *GroupCreate) SetAutoSwitchEnabled(v bool) *GroupCreate {
+	_c.mutation.SetAutoSwitchEnabled(v)
+	return _c
+}
+
+// SetNillableAutoSwitchEnabled sets the "auto_switch_enabled" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableAutoSwitchEnabled(v *bool) *GroupCreate {
+	if v != nil {
+		_c.SetAutoSwitchEnabled(*v)
+	}
+	return _c
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (_c *GroupCreate) SetAutoSwitchAfterRequests(v int) *GroupCreate {
+	_c.mutation.SetAutoSwitchAfterRequests(v)
+	return _c
+}
+
+// SetNillableAutoSwitchAfterRequests sets the "auto_switch_after_requests" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableAutoSwitchAfterRequests(v *int) *GroupCreate {
+	if v != nil {
+		_c.SetAutoSwitchAfterRequests(*v)
+	}
+	return _c
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (_c *GroupCreate) SetAutoSwitchTargetGroupID(v int64) *GroupCreate {
+	_c.mutation.SetAutoSwitchTargetGroupID(v)
+	return _c
+}
+
+// SetNillableAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableAutoSwitchTargetGroupID(v *int64) *GroupCreate {
+	if v != nil {
+		_c.SetAutoSwitchTargetGroupID(*v)
+	}
+	return _c
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (_c *GroupCreate) SetAutoSwitchTargetModel(v string) *GroupCreate {
+	_c.mutation.SetAutoSwitchTargetModel(v)
+	return _c
+}
+
+// SetNillableAutoSwitchTargetModel sets the "auto_switch_target_model" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableAutoSwitchTargetModel(v *string) *GroupCreate {
+	if v != nil {
+		_c.SetAutoSwitchTargetModel(*v)
+	}
+	return _c
+}
+
 // SetProfitControlEnabled sets the "profit_control_enabled" field.
 func (_c *GroupCreate) SetProfitControlEnabled(v bool) *GroupCreate {
 	_c.mutation.SetProfitControlEnabled(v)
@@ -1245,6 +1301,18 @@ func (_c *GroupCreate) defaults() error {
 		v := group.DefaultReasoningEffortMappings
 		_c.mutation.SetReasoningEffortMappings(v)
 	}
+	if _, ok := _c.mutation.AutoSwitchEnabled(); !ok {
+		v := group.DefaultAutoSwitchEnabled
+		_c.mutation.SetAutoSwitchEnabled(v)
+	}
+	if _, ok := _c.mutation.AutoSwitchAfterRequests(); !ok {
+		v := group.DefaultAutoSwitchAfterRequests
+		_c.mutation.SetAutoSwitchAfterRequests(v)
+	}
+	if _, ok := _c.mutation.AutoSwitchTargetModel(); !ok {
+		v := group.DefaultAutoSwitchTargetModel
+		_c.mutation.SetAutoSwitchTargetModel(v)
+	}
 	if _, ok := _c.mutation.ProfitControlEnabled(); !ok {
 		v := group.DefaultProfitControlEnabled
 		_c.mutation.SetProfitControlEnabled(v)
@@ -1463,6 +1531,15 @@ func (_c *GroupCreate) check() error {
 	}
 	if _, ok := _c.mutation.ReasoningEffortMappings(); !ok {
 		return &ValidationError{Name: "reasoning_effort_mappings", err: errors.New(`ent: missing required field "Group.reasoning_effort_mappings"`)}
+	}
+	if _, ok := _c.mutation.AutoSwitchEnabled(); !ok {
+		return &ValidationError{Name: "auto_switch_enabled", err: errors.New(`ent: missing required field "Group.auto_switch_enabled"`)}
+	}
+	if _, ok := _c.mutation.AutoSwitchAfterRequests(); !ok {
+		return &ValidationError{Name: "auto_switch_after_requests", err: errors.New(`ent: missing required field "Group.auto_switch_after_requests"`)}
+	}
+	if _, ok := _c.mutation.AutoSwitchTargetModel(); !ok {
+		return &ValidationError{Name: "auto_switch_target_model", err: errors.New(`ent: missing required field "Group.auto_switch_target_model"`)}
 	}
 	if _, ok := _c.mutation.ProfitControlEnabled(); !ok {
 		return &ValidationError{Name: "profit_control_enabled", err: errors.New(`ent: missing required field "Group.profit_control_enabled"`)}
@@ -1763,6 +1840,22 @@ func (_c *GroupCreate) createSpec() (*Group, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ReasoningEffortMappings(); ok {
 		_spec.SetField(group.FieldReasoningEffortMappings, field.TypeJSON, value)
 		_node.ReasoningEffortMappings = value
+	}
+	if value, ok := _c.mutation.AutoSwitchEnabled(); ok {
+		_spec.SetField(group.FieldAutoSwitchEnabled, field.TypeBool, value)
+		_node.AutoSwitchEnabled = value
+	}
+	if value, ok := _c.mutation.AutoSwitchAfterRequests(); ok {
+		_spec.SetField(group.FieldAutoSwitchAfterRequests, field.TypeInt, value)
+		_node.AutoSwitchAfterRequests = value
+	}
+	if value, ok := _c.mutation.AutoSwitchTargetGroupID(); ok {
+		_spec.SetField(group.FieldAutoSwitchTargetGroupID, field.TypeInt64, value)
+		_node.AutoSwitchTargetGroupID = &value
+	}
+	if value, ok := _c.mutation.AutoSwitchTargetModel(); ok {
+		_spec.SetField(group.FieldAutoSwitchTargetModel, field.TypeString, value)
+		_node.AutoSwitchTargetModel = value
 	}
 	if value, ok := _c.mutation.ProfitControlEnabled(); ok {
 		_spec.SetField(group.FieldProfitControlEnabled, field.TypeBool, value)
@@ -2973,6 +3066,72 @@ func (u *GroupUpsert) SetReasoningEffortMappings(v []domain.ReasoningEffortMappi
 // UpdateReasoningEffortMappings sets the "reasoning_effort_mappings" field to the value that was provided on create.
 func (u *GroupUpsert) UpdateReasoningEffortMappings() *GroupUpsert {
 	u.SetExcluded(group.FieldReasoningEffortMappings)
+	return u
+}
+
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (u *GroupUpsert) SetAutoSwitchEnabled(v bool) *GroupUpsert {
+	u.Set(group.FieldAutoSwitchEnabled, v)
+	return u
+}
+
+// UpdateAutoSwitchEnabled sets the "auto_switch_enabled" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateAutoSwitchEnabled() *GroupUpsert {
+	u.SetExcluded(group.FieldAutoSwitchEnabled)
+	return u
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (u *GroupUpsert) SetAutoSwitchAfterRequests(v int) *GroupUpsert {
+	u.Set(group.FieldAutoSwitchAfterRequests, v)
+	return u
+}
+
+// UpdateAutoSwitchAfterRequests sets the "auto_switch_after_requests" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateAutoSwitchAfterRequests() *GroupUpsert {
+	u.SetExcluded(group.FieldAutoSwitchAfterRequests)
+	return u
+}
+
+// AddAutoSwitchAfterRequests adds v to the "auto_switch_after_requests" field.
+func (u *GroupUpsert) AddAutoSwitchAfterRequests(v int) *GroupUpsert {
+	u.Add(group.FieldAutoSwitchAfterRequests, v)
+	return u
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (u *GroupUpsert) SetAutoSwitchTargetGroupID(v int64) *GroupUpsert {
+	u.Set(group.FieldAutoSwitchTargetGroupID, v)
+	return u
+}
+
+// UpdateAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateAutoSwitchTargetGroupID() *GroupUpsert {
+	u.SetExcluded(group.FieldAutoSwitchTargetGroupID)
+	return u
+}
+
+// AddAutoSwitchTargetGroupID adds v to the "auto_switch_target_group_id" field.
+func (u *GroupUpsert) AddAutoSwitchTargetGroupID(v int64) *GroupUpsert {
+	u.Add(group.FieldAutoSwitchTargetGroupID, v)
+	return u
+}
+
+// ClearAutoSwitchTargetGroupID clears the value of the "auto_switch_target_group_id" field.
+func (u *GroupUpsert) ClearAutoSwitchTargetGroupID() *GroupUpsert {
+	u.SetNull(group.FieldAutoSwitchTargetGroupID)
+	return u
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (u *GroupUpsert) SetAutoSwitchTargetModel(v string) *GroupUpsert {
+	u.Set(group.FieldAutoSwitchTargetModel, v)
+	return u
+}
+
+// UpdateAutoSwitchTargetModel sets the "auto_switch_target_model" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateAutoSwitchTargetModel() *GroupUpsert {
+	u.SetExcluded(group.FieldAutoSwitchTargetModel)
 	return u
 }
 
@@ -4287,6 +4446,83 @@ func (u *GroupUpsertOne) SetReasoningEffortMappings(v []domain.ReasoningEffortMa
 func (u *GroupUpsertOne) UpdateReasoningEffortMappings() *GroupUpsertOne {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateReasoningEffortMappings()
+	})
+}
+
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (u *GroupUpsertOne) SetAutoSwitchEnabled(v bool) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchEnabled(v)
+	})
+}
+
+// UpdateAutoSwitchEnabled sets the "auto_switch_enabled" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateAutoSwitchEnabled() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchEnabled()
+	})
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (u *GroupUpsertOne) SetAutoSwitchAfterRequests(v int) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchAfterRequests(v)
+	})
+}
+
+// AddAutoSwitchAfterRequests adds v to the "auto_switch_after_requests" field.
+func (u *GroupUpsertOne) AddAutoSwitchAfterRequests(v int) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddAutoSwitchAfterRequests(v)
+	})
+}
+
+// UpdateAutoSwitchAfterRequests sets the "auto_switch_after_requests" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateAutoSwitchAfterRequests() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchAfterRequests()
+	})
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (u *GroupUpsertOne) SetAutoSwitchTargetGroupID(v int64) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchTargetGroupID(v)
+	})
+}
+
+// AddAutoSwitchTargetGroupID adds v to the "auto_switch_target_group_id" field.
+func (u *GroupUpsertOne) AddAutoSwitchTargetGroupID(v int64) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddAutoSwitchTargetGroupID(v)
+	})
+}
+
+// UpdateAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateAutoSwitchTargetGroupID() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchTargetGroupID()
+	})
+}
+
+// ClearAutoSwitchTargetGroupID clears the value of the "auto_switch_target_group_id" field.
+func (u *GroupUpsertOne) ClearAutoSwitchTargetGroupID() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.ClearAutoSwitchTargetGroupID()
+	})
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (u *GroupUpsertOne) SetAutoSwitchTargetModel(v string) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchTargetModel(v)
+	})
+}
+
+// UpdateAutoSwitchTargetModel sets the "auto_switch_target_model" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateAutoSwitchTargetModel() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchTargetModel()
 	})
 }
 
@@ -5775,6 +6011,83 @@ func (u *GroupUpsertBulk) SetReasoningEffortMappings(v []domain.ReasoningEffortM
 func (u *GroupUpsertBulk) UpdateReasoningEffortMappings() *GroupUpsertBulk {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateReasoningEffortMappings()
+	})
+}
+
+// SetAutoSwitchEnabled sets the "auto_switch_enabled" field.
+func (u *GroupUpsertBulk) SetAutoSwitchEnabled(v bool) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchEnabled(v)
+	})
+}
+
+// UpdateAutoSwitchEnabled sets the "auto_switch_enabled" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateAutoSwitchEnabled() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchEnabled()
+	})
+}
+
+// SetAutoSwitchAfterRequests sets the "auto_switch_after_requests" field.
+func (u *GroupUpsertBulk) SetAutoSwitchAfterRequests(v int) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchAfterRequests(v)
+	})
+}
+
+// AddAutoSwitchAfterRequests adds v to the "auto_switch_after_requests" field.
+func (u *GroupUpsertBulk) AddAutoSwitchAfterRequests(v int) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddAutoSwitchAfterRequests(v)
+	})
+}
+
+// UpdateAutoSwitchAfterRequests sets the "auto_switch_after_requests" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateAutoSwitchAfterRequests() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchAfterRequests()
+	})
+}
+
+// SetAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field.
+func (u *GroupUpsertBulk) SetAutoSwitchTargetGroupID(v int64) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchTargetGroupID(v)
+	})
+}
+
+// AddAutoSwitchTargetGroupID adds v to the "auto_switch_target_group_id" field.
+func (u *GroupUpsertBulk) AddAutoSwitchTargetGroupID(v int64) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddAutoSwitchTargetGroupID(v)
+	})
+}
+
+// UpdateAutoSwitchTargetGroupID sets the "auto_switch_target_group_id" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateAutoSwitchTargetGroupID() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchTargetGroupID()
+	})
+}
+
+// ClearAutoSwitchTargetGroupID clears the value of the "auto_switch_target_group_id" field.
+func (u *GroupUpsertBulk) ClearAutoSwitchTargetGroupID() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.ClearAutoSwitchTargetGroupID()
+	})
+}
+
+// SetAutoSwitchTargetModel sets the "auto_switch_target_model" field.
+func (u *GroupUpsertBulk) SetAutoSwitchTargetModel(v string) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAutoSwitchTargetModel(v)
+	})
+}
+
+// UpdateAutoSwitchTargetModel sets the "auto_switch_target_model" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateAutoSwitchTargetModel() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAutoSwitchTargetModel()
 	})
 }
 

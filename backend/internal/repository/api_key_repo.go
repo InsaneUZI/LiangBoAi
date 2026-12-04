@@ -144,6 +144,9 @@ func (r *apiKeyRepository) GetByKeyForAuth(ctx context.Context, key string) (*se
 			apikey.FieldRateLimit5h,
 			apikey.FieldRateLimit1d,
 			apikey.FieldRateLimit7d,
+			apikey.FieldGroupSwitchModel,
+			apikey.FieldGroupSwitchCount,
+			apikey.FieldGroupSwitchSourceGroupID,
 		).
 		WithUser(func(q *dbent.UserQuery) {
 			q.Select(
@@ -234,6 +237,12 @@ func (r *apiKeyRepository) GetByKeyForAuth(ctx context.Context, key string) (*se
 				group.FieldProfitSafetyBuffer,
 				// OpenAI 选号从 ctx 分组读取隐私门，漏选会放行未设置隐私的账号。
 				group.FieldRequirePrivacySet,
+				// 分组自动切换：计费成功路径经 RecordGroupAutoSwitch 读取认证分组的
+				// AutoSwitchRule；漏选会让规则拿到零值 AutoSwitchEnabled=false 而静默失效。
+				group.FieldAutoSwitchEnabled,
+				group.FieldAutoSwitchAfterRequests,
+				group.FieldAutoSwitchTargetGroupID,
+				group.FieldAutoSwitchTargetModel,
 			)
 		}).
 		Only(ctx)
@@ -842,6 +851,74 @@ func (r *apiKeyRepository) IncrementRateLimitUsage(ctx context.Context, id int64
 	return err
 }
 
+// IncrementGroupSwitchCount 原子累加 API Key 在当前分组上的累计成功请求数。
+//
+// 计数所属分组与当前分组不一致时（例如管理员手动改过分组）从 1 重新计数。
+// 返回累加后的计数；Key 不存在、已删除或已不在该分组时返回 0。
+func (r *apiKeyRepository) IncrementGroupSwitchCount(ctx context.Context, apiKeyID, groupID int64) (int, error) {
+	if apiKeyID <= 0 || groupID <= 0 {
+		return 0, nil
+	}
+	rows, err := r.sql.QueryContext(ctx, `
+		UPDATE api_keys SET
+			group_switch_count = CASE
+				WHEN group_switch_count_group_id = $2 THEN group_switch_count + 1
+				ELSE 1
+			END,
+			group_switch_count_group_id = $2,
+			updated_at = NOW()
+		WHERE id = $1 AND group_id = $2 AND deleted_at IS NULL
+		RETURNING group_switch_count`,
+		apiKeyID, groupID)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		return 0, rows.Err()
+	}
+	var count int
+	if err := rows.Scan(&count); err != nil {
+		return 0, err
+	}
+	return count, rows.Err()
+}
+
+// SwitchAPIKeyGroup 在计数达到阈值后原子地把 API Key 切到目标分组。
+//
+// 条件里重新校验当前分组与计数，避免并发请求重复切换或覆盖管理员刚刚手动做的调整。
+// 返回是否真正完成了切换。
+func (r *apiKeyRepository) SwitchAPIKeyGroup(ctx context.Context, apiKeyID, fromGroupID, toGroupID int64, minimumCount int, targetModel string) (bool, error) {
+	if apiKeyID <= 0 || fromGroupID <= 0 || toGroupID <= 0 || fromGroupID == toGroupID {
+		return false, nil
+	}
+	if minimumCount <= 0 {
+		minimumCount = 1
+	}
+	result, err := r.sql.ExecContext(ctx, `
+		UPDATE api_keys SET
+			group_id = $3,
+			group_switch_model = $5,
+			group_switch_source_group_id = $2,
+			group_switch_count = 0,
+			group_switch_count_group_id = NULL,
+			updated_at = NOW()
+		WHERE id = $1
+		  AND group_id = $2
+		  AND group_switch_count_group_id = $2
+		  AND group_switch_count >= $4
+		  AND deleted_at IS NULL`,
+		apiKeyID, fromGroupID, toGroupID, minimumCount, strings.TrimSpace(targetModel))
+	if err != nil {
+		return false, err
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	return affected > 0, nil
+}
+
 // ResetRateLimitWindows resets expired rate limit windows atomically.
 func (r *apiKeyRepository) ResetRateLimitWindows(ctx context.Context, id int64) error {
 	_, err := r.sql.ExecContext(ctx, `
@@ -911,6 +988,9 @@ func apiKeyEntityToService(m *dbent.APIKey) *service.APIKey {
 		Window5hStart: m.Window5hStart,
 		Window1dStart: m.Window1dStart,
 		Window7dStart: m.Window7dStart,
+		GroupSwitchModel: m.GroupSwitchModel,
+		GroupSwitchCount: m.GroupSwitchCount,
+		GroupSwitchSourceGroupID: m.GroupSwitchSourceGroupID,
 	}
 	if m.Edges.User != nil {
 		out.User = userEntityToService(m.Edges.User)
@@ -1048,6 +1128,10 @@ func groupEntityToService(g *dbent.Group) *service.Group {
 		ProfitControlEnabled:            g.ProfitControlEnabled,
 		ProfitMinMargin:                 g.ProfitMinMargin,
 		ProfitSafetyBuffer:              g.ProfitSafetyBuffer,
+		AutoSwitchEnabled:               g.AutoSwitchEnabled,
+		AutoSwitchAfterRequests:         g.AutoSwitchAfterRequests,
+		AutoSwitchTargetGroupID:         g.AutoSwitchTargetGroupID,
+		AutoSwitchTargetModel:           g.AutoSwitchTargetModel,
 		CreatedAt:                       g.CreatedAt,
 		UpdatedAt:                       g.UpdatedAt,
 	}

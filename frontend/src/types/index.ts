@@ -652,6 +652,12 @@ export interface AdminGroup extends Group {
   profit_min_margin: number
   profit_safety_buffer: number
 
+  // 分组自动切换（仅管理员可见）：Key 在本分组累计成功请求达到阈值后切到目标分组。
+  auto_switch_enabled: boolean
+  auto_switch_after_requests: number
+  auto_switch_target_group_id: number | null
+  auto_switch_target_model: string
+
   // 模型路由配置（仅管理员可见，内部信息）
   model_routing: Record<string, number[]> | null
   model_routing_enabled: boolean
@@ -853,6 +859,11 @@ export interface CreateGroupRequest {
   profit_control_enabled?: boolean
   profit_min_margin?: number
   profit_safety_buffer?: number
+  // 分组自动切换（管理员配置，用户不可感知）
+  auto_switch_enabled?: boolean
+  auto_switch_after_requests?: number
+  auto_switch_target_group_id?: number | null
+  auto_switch_target_model?: string
   claude_code_only?: boolean
   fallback_group_id?: number | null
   fallback_group_id_on_invalid_request?: number | null
@@ -922,6 +933,11 @@ export interface UpdateGroupRequest {
   profit_control_enabled?: boolean
   profit_min_margin?: number
   profit_safety_buffer?: number
+  // 分组自动切换（管理员配置，用户不可感知）
+  auto_switch_enabled?: boolean
+  auto_switch_after_requests?: number
+  auto_switch_target_group_id?: number | null
+  auto_switch_target_model?: string
   claude_code_only?: boolean
   fallback_group_id?: number | null
   fallback_group_id_on_invalid_request?: number | null

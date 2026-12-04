@@ -125,6 +125,14 @@ func (c StubGatewayCache) GetReasoningContent(_ context.Context, _ string) (stri
 	return "", service.ErrReasoningContentNotFound
 }
 
+func (c StubGatewayCache) GroupSwitchSessionExists(_ context.Context, _ int64, _ string) (bool, error) {
+	// 空实现：标记不存在，测试中会话首请求按未切换处理
+	return false, nil
+}
+func (c StubGatewayCache) SetGroupSwitchSession(_ context.Context, _ int64, _ string, _ time.Duration) error {
+	return nil
+}
+
 // ============================================================
 // StubSessionLimitCache — service.SessionLimitCache 的空实现
 // ============================================================

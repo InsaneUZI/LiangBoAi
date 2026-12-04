@@ -55,7 +55,8 @@ type RecordUsageInput struct {
 	APIKeyService      APIKeyQuotaUpdater // 可选：用于更新API Key配额
 	QuotaPlatform      string             // user×platform 配额计量平台：handler 在请求 ctx 内经 QuotaPlatform() 算定后传入（后扣运行在 worker 池 background ctx 上，取不到 ForcePlatform）
 
-	ChannelUsageFields // 渠道映射信息（由 handler 在 Forward 前解析）
+	CyberBlocked       bool //  为 true 时跳过分组自动切换计数（失败请求不计入成功次数）
+	ChannelUsageFields      // 渠道映射信息（由 handler 在 Forward 前解析）
 }
 
 // APIKeyQuotaUpdater defines the interface for updating API Key quota and rate limit usage
@@ -683,6 +684,7 @@ func (s *GatewayService) RecordUsage(ctx context.Context, input *RecordUsageInpu
 		APIKeyService:      input.APIKeyService,
 		QuotaPlatform:      input.QuotaPlatform,
 		ChannelUsageFields: input.ChannelUsageFields,
+		CyberBlocked:       input.CyberBlocked,
 	})
 }
 
@@ -704,6 +706,7 @@ type recordUsageCoreInput struct {
 	APIKeyService      APIKeyQuotaUpdater
 	QuotaPlatform      string
 	ChannelUsageFields
+	CyberBlocked bool
 }
 
 // responseModelBillingCostEpsilon 吸收两次成本计算之间的浮点末位误差，
@@ -816,6 +819,11 @@ func (s *GatewayService) recordUsageCore(ctx context.Context, input *recordUsage
 	if input.OriginalModel != "" {
 		requestedModel = input.OriginalModel
 	}
+	// 分组自动切换改写请求模型时，日志中的请求模型还原为切换前的分组模型，
+	// 与计费口径保持一致（实际转发模型仍记录在 upstream_model 中）。
+	if switchedModel := groupSwitchOriginalModel(ctx); switchedModel != "" {
+		requestedModel = switchedModel
+	}
 
 	// 计算费用
 	cost := s.calculateRecordUsageCost(ctx, result, apiKey, billingModel, multiplier, imageMultiplier, pricingAt)
@@ -823,8 +831,13 @@ func (s *GatewayService) recordUsageCore(ctx context.Context, input *recordUsage
 	// 采纳条件见 responseModelBillingDeclaration + hasIdentifiedResponseModelPricing
 	// + responseModelBillingAdoptable。任一条件不满足都静默回落基线，即开启本模式前的
 	// 既有行为。响应模型与基线同名时直接跳过：重算必然同价，白跑一次定价解析。
+	// 分组自动切换场景固定按切换前的分组模型计费，不接受上游自报模型改写计费基准。
+	responseModelSource := input.BillingModelSource
+	if groupSwitchOriginalModel(ctx) != "" {
+		responseModelSource = ""
+	}
 	if responseModel := responseModelBillingDeclaration(
-		input.BillingModelSource,
+		responseModelSource,
 		result.UpstreamResponseModel,
 		result.UpstreamResponseModelConflict,
 		result.ImageCount > 0 || result.AudioUsage != nil || result.SearchCount > 0 || result.CacheStorageTokenHours > 0,
@@ -872,6 +885,9 @@ func (s *GatewayService) recordUsageCore(ctx context.Context, input *recordUsage
 		writeUsageLogBestEffort(ctx, s.usageLogRepo, usageLog, "service.gateway")
 		logger.LegacyPrintf("service.gateway", "[SIMPLE MODE] Usage recorded (not billed): user=%d, tokens=%d", usageLog.UserID, usageLog.TotalTokens())
 		s.deferredService.ScheduleLastUsedUpdate(account.ID)
+		if !input.CyberBlocked {
+			recordGroupAutoSwitchBestEffort(ctx, input.APIKeyService, apiKey)
+		}
 		return nil
 	}
 
@@ -906,6 +922,9 @@ func (s *GatewayService) recordUsageCore(ctx context.Context, input *recordUsage
 		return billingErr
 	}
 	writeUsageLogBestEffort(ctx, s.usageLogRepo, usageLog, "service.gateway")
+	if !input.CyberBlocked {
+		recordGroupAutoSwitchBestEffort(ctx, input.APIKeyService, apiKey)
+	}
 
 	return nil
 }
@@ -935,6 +954,11 @@ func (s *GatewayService) recordUsageMultipliers(ctx context.Context, apiKey *API
 func (s *GatewayService) recordUsageBillingModel(ctx context.Context, apiKey *APIKey, result *ForwardResult, fields ChannelUsageFields) string {
 	concreteBillingModel := forwardResultBillingModel(result.Model, result.UpstreamModel)
 	billingModel := concreteBillingModel
+	// 分组自动切换改写请求模型时，一律按切换前的分组模型计费：忽略渠道计费模型来源、
+	// 渠道映射与实际转发模型，也不参与后续兜底回退（即使该模型查不到价格也照此记账）。
+	if switchedModel := groupSwitchOriginalModel(ctx); switchedModel != "" {
+		return switchedModel
+	}
 	if fields.BillingModelSource == BillingModelSourceChannelMapped && fields.ChannelMappedModel != "" {
 		billingModel = fields.ChannelMappedModel
 	}

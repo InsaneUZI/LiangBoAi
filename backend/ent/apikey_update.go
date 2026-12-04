@@ -378,6 +378,95 @@ func (_u *APIKeyUpdate) AddUsage7d(v float64) *APIKeyUpdate {
 	return _u
 }
 
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (_u *APIKeyUpdate) SetGroupSwitchCount(v int) *APIKeyUpdate {
+	_u.mutation.ResetGroupSwitchCount()
+	_u.mutation.SetGroupSwitchCount(v)
+	return _u
+}
+
+// SetNillableGroupSwitchCount sets the "group_switch_count" field if the given value is not nil.
+func (_u *APIKeyUpdate) SetNillableGroupSwitchCount(v *int) *APIKeyUpdate {
+	if v != nil {
+		_u.SetGroupSwitchCount(*v)
+	}
+	return _u
+}
+
+// AddGroupSwitchCount adds value to the "group_switch_count" field.
+func (_u *APIKeyUpdate) AddGroupSwitchCount(v int) *APIKeyUpdate {
+	_u.mutation.AddGroupSwitchCount(v)
+	return _u
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (_u *APIKeyUpdate) SetGroupSwitchCountGroupID(v int64) *APIKeyUpdate {
+	_u.mutation.ResetGroupSwitchCountGroupID()
+	_u.mutation.SetGroupSwitchCountGroupID(v)
+	return _u
+}
+
+// SetNillableGroupSwitchCountGroupID sets the "group_switch_count_group_id" field if the given value is not nil.
+func (_u *APIKeyUpdate) SetNillableGroupSwitchCountGroupID(v *int64) *APIKeyUpdate {
+	if v != nil {
+		_u.SetGroupSwitchCountGroupID(*v)
+	}
+	return _u
+}
+
+// AddGroupSwitchCountGroupID adds value to the "group_switch_count_group_id" field.
+func (_u *APIKeyUpdate) AddGroupSwitchCountGroupID(v int64) *APIKeyUpdate {
+	_u.mutation.AddGroupSwitchCountGroupID(v)
+	return _u
+}
+
+// ClearGroupSwitchCountGroupID clears the value of the "group_switch_count_group_id" field.
+func (_u *APIKeyUpdate) ClearGroupSwitchCountGroupID() *APIKeyUpdate {
+	_u.mutation.ClearGroupSwitchCountGroupID()
+	return _u
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (_u *APIKeyUpdate) SetGroupSwitchModel(v string) *APIKeyUpdate {
+	_u.mutation.SetGroupSwitchModel(v)
+	return _u
+}
+
+// SetNillableGroupSwitchModel sets the "group_switch_model" field if the given value is not nil.
+func (_u *APIKeyUpdate) SetNillableGroupSwitchModel(v *string) *APIKeyUpdate {
+	if v != nil {
+		_u.SetGroupSwitchModel(*v)
+	}
+	return _u
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (_u *APIKeyUpdate) SetGroupSwitchSourceGroupID(v int64) *APIKeyUpdate {
+	_u.mutation.ResetGroupSwitchSourceGroupID()
+	_u.mutation.SetGroupSwitchSourceGroupID(v)
+	return _u
+}
+
+// SetNillableGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field if the given value is not nil.
+func (_u *APIKeyUpdate) SetNillableGroupSwitchSourceGroupID(v *int64) *APIKeyUpdate {
+	if v != nil {
+		_u.SetGroupSwitchSourceGroupID(*v)
+	}
+	return _u
+}
+
+// AddGroupSwitchSourceGroupID adds value to the "group_switch_source_group_id" field.
+func (_u *APIKeyUpdate) AddGroupSwitchSourceGroupID(v int64) *APIKeyUpdate {
+	_u.mutation.AddGroupSwitchSourceGroupID(v)
+	return _u
+}
+
+// ClearGroupSwitchSourceGroupID clears the value of the "group_switch_source_group_id" field.
+func (_u *APIKeyUpdate) ClearGroupSwitchSourceGroupID() *APIKeyUpdate {
+	_u.mutation.ClearGroupSwitchSourceGroupID()
+	return _u
+}
+
 // SetWindow5hStart sets the "window_5h_start" field.
 func (_u *APIKeyUpdate) SetWindow5hStart(v time.Time) *APIKeyUpdate {
 	_u.mutation.SetWindow5hStart(v)
@@ -677,6 +766,33 @@ func (_u *APIKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedUsage7d(); ok {
 		_spec.AddField(apikey.FieldUsage7d, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.GroupSwitchCount(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedGroupSwitchCount(); ok {
+		_spec.AddField(apikey.FieldGroupSwitchCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.GroupSwitchCountGroupID(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedGroupSwitchCountGroupID(); ok {
+		_spec.AddField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64, value)
+	}
+	if _u.mutation.GroupSwitchCountGroupIDCleared() {
+		_spec.ClearField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.GroupSwitchModel(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchModel, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.GroupSwitchSourceGroupID(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedGroupSwitchSourceGroupID(); ok {
+		_spec.AddField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64, value)
+	}
+	if _u.mutation.GroupSwitchSourceGroupIDCleared() {
+		_spec.ClearField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.Window5hStart(); ok {
 		_spec.SetField(apikey.FieldWindow5hStart, field.TypeTime, value)
@@ -1165,6 +1281,95 @@ func (_u *APIKeyUpdateOne) AddUsage7d(v float64) *APIKeyUpdateOne {
 	return _u
 }
 
+// SetGroupSwitchCount sets the "group_switch_count" field.
+func (_u *APIKeyUpdateOne) SetGroupSwitchCount(v int) *APIKeyUpdateOne {
+	_u.mutation.ResetGroupSwitchCount()
+	_u.mutation.SetGroupSwitchCount(v)
+	return _u
+}
+
+// SetNillableGroupSwitchCount sets the "group_switch_count" field if the given value is not nil.
+func (_u *APIKeyUpdateOne) SetNillableGroupSwitchCount(v *int) *APIKeyUpdateOne {
+	if v != nil {
+		_u.SetGroupSwitchCount(*v)
+	}
+	return _u
+}
+
+// AddGroupSwitchCount adds value to the "group_switch_count" field.
+func (_u *APIKeyUpdateOne) AddGroupSwitchCount(v int) *APIKeyUpdateOne {
+	_u.mutation.AddGroupSwitchCount(v)
+	return _u
+}
+
+// SetGroupSwitchCountGroupID sets the "group_switch_count_group_id" field.
+func (_u *APIKeyUpdateOne) SetGroupSwitchCountGroupID(v int64) *APIKeyUpdateOne {
+	_u.mutation.ResetGroupSwitchCountGroupID()
+	_u.mutation.SetGroupSwitchCountGroupID(v)
+	return _u
+}
+
+// SetNillableGroupSwitchCountGroupID sets the "group_switch_count_group_id" field if the given value is not nil.
+func (_u *APIKeyUpdateOne) SetNillableGroupSwitchCountGroupID(v *int64) *APIKeyUpdateOne {
+	if v != nil {
+		_u.SetGroupSwitchCountGroupID(*v)
+	}
+	return _u
+}
+
+// AddGroupSwitchCountGroupID adds value to the "group_switch_count_group_id" field.
+func (_u *APIKeyUpdateOne) AddGroupSwitchCountGroupID(v int64) *APIKeyUpdateOne {
+	_u.mutation.AddGroupSwitchCountGroupID(v)
+	return _u
+}
+
+// ClearGroupSwitchCountGroupID clears the value of the "group_switch_count_group_id" field.
+func (_u *APIKeyUpdateOne) ClearGroupSwitchCountGroupID() *APIKeyUpdateOne {
+	_u.mutation.ClearGroupSwitchCountGroupID()
+	return _u
+}
+
+// SetGroupSwitchModel sets the "group_switch_model" field.
+func (_u *APIKeyUpdateOne) SetGroupSwitchModel(v string) *APIKeyUpdateOne {
+	_u.mutation.SetGroupSwitchModel(v)
+	return _u
+}
+
+// SetNillableGroupSwitchModel sets the "group_switch_model" field if the given value is not nil.
+func (_u *APIKeyUpdateOne) SetNillableGroupSwitchModel(v *string) *APIKeyUpdateOne {
+	if v != nil {
+		_u.SetGroupSwitchModel(*v)
+	}
+	return _u
+}
+
+// SetGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field.
+func (_u *APIKeyUpdateOne) SetGroupSwitchSourceGroupID(v int64) *APIKeyUpdateOne {
+	_u.mutation.ResetGroupSwitchSourceGroupID()
+	_u.mutation.SetGroupSwitchSourceGroupID(v)
+	return _u
+}
+
+// SetNillableGroupSwitchSourceGroupID sets the "group_switch_source_group_id" field if the given value is not nil.
+func (_u *APIKeyUpdateOne) SetNillableGroupSwitchSourceGroupID(v *int64) *APIKeyUpdateOne {
+	if v != nil {
+		_u.SetGroupSwitchSourceGroupID(*v)
+	}
+	return _u
+}
+
+// AddGroupSwitchSourceGroupID adds value to the "group_switch_source_group_id" field.
+func (_u *APIKeyUpdateOne) AddGroupSwitchSourceGroupID(v int64) *APIKeyUpdateOne {
+	_u.mutation.AddGroupSwitchSourceGroupID(v)
+	return _u
+}
+
+// ClearGroupSwitchSourceGroupID clears the value of the "group_switch_source_group_id" field.
+func (_u *APIKeyUpdateOne) ClearGroupSwitchSourceGroupID() *APIKeyUpdateOne {
+	_u.mutation.ClearGroupSwitchSourceGroupID()
+	return _u
+}
+
 // SetWindow5hStart sets the "window_5h_start" field.
 func (_u *APIKeyUpdateOne) SetWindow5hStart(v time.Time) *APIKeyUpdateOne {
 	_u.mutation.SetWindow5hStart(v)
@@ -1494,6 +1699,33 @@ func (_u *APIKeyUpdateOne) sqlSave(ctx context.Context) (_node *APIKey, err erro
 	}
 	if value, ok := _u.mutation.AddedUsage7d(); ok {
 		_spec.AddField(apikey.FieldUsage7d, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.GroupSwitchCount(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedGroupSwitchCount(); ok {
+		_spec.AddField(apikey.FieldGroupSwitchCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.GroupSwitchCountGroupID(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedGroupSwitchCountGroupID(); ok {
+		_spec.AddField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64, value)
+	}
+	if _u.mutation.GroupSwitchCountGroupIDCleared() {
+		_spec.ClearField(apikey.FieldGroupSwitchCountGroupID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.GroupSwitchModel(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchModel, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.GroupSwitchSourceGroupID(); ok {
+		_spec.SetField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedGroupSwitchSourceGroupID(); ok {
+		_spec.AddField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64, value)
+	}
+	if _u.mutation.GroupSwitchSourceGroupIDCleared() {
+		_spec.ClearField(apikey.FieldGroupSwitchSourceGroupID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.Window5hStart(); ok {
 		_spec.SetField(apikey.FieldWindow5hStart, field.TypeTime, value)

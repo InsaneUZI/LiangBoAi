@@ -206,6 +206,13 @@ type AdminGroup struct {
 	ActiveAccountCount      int64          `json:"active_account_count,omitempty"`
 	RateLimitedAccountCount int64          `json:"rate_limited_account_count,omitempty"`
 
+	// 分组自动切换（管理员配置，普通用户不可见）：
+	// API Key 在本分组累计成功请求达到阈值后，自动切到目标分组。
+	AutoSwitchEnabled       bool   `json:"auto_switch_enabled"`
+	AutoSwitchAfterRequests int    `json:"auto_switch_after_requests"`
+	AutoSwitchTargetGroupID *int64 `json:"auto_switch_target_group_id"`
+	AutoSwitchTargetModel   string `json:"auto_switch_target_model"`
+
 	// 分组排序
 	SortOrder int `json:"sort_order"`
 }

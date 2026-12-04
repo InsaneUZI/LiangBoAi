@@ -145,6 +145,14 @@ func init() {
 	apikeyDescUsage7d := apikeyFields[16].Descriptor()
 	// apikey.DefaultUsage7d holds the default value on creation for the usage_7d field.
 	apikey.DefaultUsage7d = apikeyDescUsage7d.Default.(float64)
+	// apikeyDescGroupSwitchCount is the schema descriptor for group_switch_count field.
+	apikeyDescGroupSwitchCount := apikeyFields[17].Descriptor()
+	// apikey.DefaultGroupSwitchCount holds the default value on creation for the group_switch_count field.
+	apikey.DefaultGroupSwitchCount = apikeyDescGroupSwitchCount.Default.(int)
+	// apikeyDescGroupSwitchModel is the schema descriptor for group_switch_model field.
+	apikeyDescGroupSwitchModel := apikeyFields[19].Descriptor()
+	// apikey.DefaultGroupSwitchModel holds the default value on creation for the group_switch_model field.
+	apikey.DefaultGroupSwitchModel = apikeyDescGroupSwitchModel.Default.(string)
 	accountMixin := schema.Account{}.Mixin()
 	accountMixinHooks1 := accountMixin[1].Hooks()
 	account.Hooks[0] = accountMixinHooks1[0]
@@ -1237,16 +1245,28 @@ func init() {
 	groupDescReasoningEffortMappings := groupFields[62].Descriptor()
 	// group.DefaultReasoningEffortMappings holds the default value on creation for the reasoning_effort_mappings field.
 	group.DefaultReasoningEffortMappings = groupDescReasoningEffortMappings.Default.([]domain.ReasoningEffortMapping)
+	// groupDescAutoSwitchEnabled is the schema descriptor for auto_switch_enabled field.
+	groupDescAutoSwitchEnabled := groupFields[63].Descriptor()
+	// group.DefaultAutoSwitchEnabled holds the default value on creation for the auto_switch_enabled field.
+	group.DefaultAutoSwitchEnabled = groupDescAutoSwitchEnabled.Default.(bool)
+	// groupDescAutoSwitchAfterRequests is the schema descriptor for auto_switch_after_requests field.
+	groupDescAutoSwitchAfterRequests := groupFields[64].Descriptor()
+	// group.DefaultAutoSwitchAfterRequests holds the default value on creation for the auto_switch_after_requests field.
+	group.DefaultAutoSwitchAfterRequests = groupDescAutoSwitchAfterRequests.Default.(int)
+	// groupDescAutoSwitchTargetModel is the schema descriptor for auto_switch_target_model field.
+	groupDescAutoSwitchTargetModel := groupFields[66].Descriptor()
+	// group.DefaultAutoSwitchTargetModel holds the default value on creation for the auto_switch_target_model field.
+	group.DefaultAutoSwitchTargetModel = groupDescAutoSwitchTargetModel.Default.(string)
 	// groupDescProfitControlEnabled is the schema descriptor for profit_control_enabled field.
-	groupDescProfitControlEnabled := groupFields[63].Descriptor()
+	groupDescProfitControlEnabled := groupFields[67].Descriptor()
 	// group.DefaultProfitControlEnabled holds the default value on creation for the profit_control_enabled field.
 	group.DefaultProfitControlEnabled = groupDescProfitControlEnabled.Default.(bool)
 	// groupDescProfitMinMargin is the schema descriptor for profit_min_margin field.
-	groupDescProfitMinMargin := groupFields[64].Descriptor()
+	groupDescProfitMinMargin := groupFields[68].Descriptor()
 	// group.DefaultProfitMinMargin holds the default value on creation for the profit_min_margin field.
 	group.DefaultProfitMinMargin = groupDescProfitMinMargin.Default.(float64)
 	// groupDescProfitSafetyBuffer is the schema descriptor for profit_safety_buffer field.
-	groupDescProfitSafetyBuffer := groupFields[65].Descriptor()
+	groupDescProfitSafetyBuffer := groupFields[69].Descriptor()
 	// group.DefaultProfitSafetyBuffer holds the default value on creation for the profit_safety_buffer field.
 	group.DefaultProfitSafetyBuffer = groupDescProfitSafetyBuffer.Default.(float64)
 	idempotencyrecordMixin := schema.IdempotencyRecord{}.Mixin()

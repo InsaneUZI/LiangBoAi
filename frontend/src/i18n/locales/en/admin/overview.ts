@@ -1150,6 +1150,24 @@ export default {
         bufferRangeError: 'Safety buffer must be between 0 and 99.99',
         sumTooHigh: 'Min gross margin plus safety buffer must be less than 100%, otherwise every account would be excluded'
       },
+      autoSwitch: {
+        enable: 'Enable automatic group switching',
+        enabledHint:
+          'Once an API key accumulates the configured number of successful requests in this group, the key is automatically moved to the target group and stays there. Only successful requests count; failures and retries do not. End users do not see this operation in their key list.',
+        disabledHint: 'When disabled, keys stay in the current group and never switch automatically.',
+        afterRequests: 'Successful requests',
+        afterRequestsHint:
+          'Counted per API key. For example, 5 means the key switches after its 5th successful request',
+        targetGroup: 'Target group',
+        targetGroupHint:
+          'Only active standard groups are selectable. The user is granted access to the target group on switch so follow-up requests are not rejected',
+        noTarget: 'Select a target group',
+        targetModel: 'Target model',
+        targetModelHint:
+          'Optional. When set, requests are forced to this model after the switch (e.g. deepseek-v4-pro). Leave empty to only switch the group and keep the model requested by the client',
+        invalidAfterRequests: 'Successful requests must be an integer greater than 0',
+        targetRequired: 'A target group is required when automatic switching is enabled'
+      },
       modelAllowlist: {
         title: 'Model Allowlist',
         hint: 'When enabled, models outside the allowlist are rejected with 404 model_not_found, and model listing endpoints only show allowlisted models. Entries support exact model IDs and * wildcards anywhere (e.g., gpt-*-codex). Note: Claude Code probes with haiku-family models for titles/summaries and /messages/count_tokens is also allowlist-controlled, so make sure the small models you need are selected too.',

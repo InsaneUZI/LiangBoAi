@@ -148,6 +148,14 @@ const (
 	FieldMaxReasoningEffortOverLimit = "max_reasoning_effort_over_limit"
 	// FieldReasoningEffortMappings holds the string denoting the reasoning_effort_mappings field in the database.
 	FieldReasoningEffortMappings = "reasoning_effort_mappings"
+	// FieldAutoSwitchEnabled holds the string denoting the auto_switch_enabled field in the database.
+	FieldAutoSwitchEnabled = "auto_switch_enabled"
+	// FieldAutoSwitchAfterRequests holds the string denoting the auto_switch_after_requests field in the database.
+	FieldAutoSwitchAfterRequests = "auto_switch_after_requests"
+	// FieldAutoSwitchTargetGroupID holds the string denoting the auto_switch_target_group_id field in the database.
+	FieldAutoSwitchTargetGroupID = "auto_switch_target_group_id"
+	// FieldAutoSwitchTargetModel holds the string denoting the auto_switch_target_model field in the database.
+	FieldAutoSwitchTargetModel = "auto_switch_target_model"
 	// FieldProfitControlEnabled holds the string denoting the profit_control_enabled field in the database.
 	FieldProfitControlEnabled = "profit_control_enabled"
 	// FieldProfitMinMargin holds the string denoting the profit_min_margin field in the database.
@@ -295,6 +303,10 @@ var Columns = []string{
 	FieldMaxReasoningEffort,
 	FieldMaxReasoningEffortOverLimit,
 	FieldReasoningEffortMappings,
+	FieldAutoSwitchEnabled,
+	FieldAutoSwitchAfterRequests,
+	FieldAutoSwitchTargetGroupID,
+	FieldAutoSwitchTargetModel,
 	FieldProfitControlEnabled,
 	FieldProfitMinMargin,
 	FieldProfitSafetyBuffer,
@@ -443,6 +455,12 @@ var (
 	MaxReasoningEffortOverLimitValidator func(string) error
 	// DefaultReasoningEffortMappings holds the default value on creation for the "reasoning_effort_mappings" field.
 	DefaultReasoningEffortMappings []domain.ReasoningEffortMapping
+	// DefaultAutoSwitchEnabled holds the default value on creation for the "auto_switch_enabled" field.
+	DefaultAutoSwitchEnabled bool
+	// DefaultAutoSwitchAfterRequests holds the default value on creation for the "auto_switch_after_requests" field.
+	DefaultAutoSwitchAfterRequests int
+	// DefaultAutoSwitchTargetModel holds the default value on creation for the "auto_switch_target_model" field.
+	DefaultAutoSwitchTargetModel string
 	// DefaultProfitControlEnabled holds the default value on creation for the "profit_control_enabled" field.
 	DefaultProfitControlEnabled bool
 	// DefaultProfitMinMargin holds the default value on creation for the "profit_min_margin" field.
@@ -742,6 +760,26 @@ func ByMaxReasoningEffort(opts ...sql.OrderTermOption) OrderOption {
 // ByMaxReasoningEffortOverLimit orders the results by the max_reasoning_effort_over_limit field.
 func ByMaxReasoningEffortOverLimit(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMaxReasoningEffortOverLimit, opts...).ToFunc()
+}
+
+// ByAutoSwitchEnabled orders the results by the auto_switch_enabled field.
+func ByAutoSwitchEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutoSwitchEnabled, opts...).ToFunc()
+}
+
+// ByAutoSwitchAfterRequests orders the results by the auto_switch_after_requests field.
+func ByAutoSwitchAfterRequests(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutoSwitchAfterRequests, opts...).ToFunc()
+}
+
+// ByAutoSwitchTargetGroupID orders the results by the auto_switch_target_group_id field.
+func ByAutoSwitchTargetGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutoSwitchTargetGroupID, opts...).ToFunc()
+}
+
+// ByAutoSwitchTargetModel orders the results by the auto_switch_target_model field.
+func ByAutoSwitchTargetModel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutoSwitchTargetModel, opts...).ToFunc()
 }
 
 // ByProfitControlEnabled orders the results by the profit_control_enabled field.

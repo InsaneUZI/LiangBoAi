@@ -225,11 +225,20 @@ func (s *OpenAIGatewayService) RecordUsage(ctx context.Context, input *OpenAIRec
 	if result.BillingModel != "" {
 		billingModel = strings.TrimSpace(result.BillingModel)
 	}
-	if input.BillingModelSource == BillingModelSourceChannelMapped && input.ChannelMappedModel != "" && input.ChannelMappedModel != input.OriginalModel {
-		billingModel = input.ChannelMappedModel
-	}
-	if input.BillingModelSource == BillingModelSourceRequested && input.OriginalModel != "" {
-		billingModel = input.OriginalModel
+	// 分组自动切换改写请求模型时，一律按切换前的分组模型计费：覆盖渠道计费模型来源、
+	// 渠道映射与实际转发模型，也不进入候选兜底，保证账目始终落在切换前的分组模型上。
+	switchedBillingModel := groupSwitchOriginalModel(ctx)
+	if switchedBillingModel != "" {
+		billingModel = switchedBillingModel
+		input.ChannelUsageFields.BillingModelSource = ""
+		input.ChannelUsageFields.ChannelMappedModel = ""
+	} else {
+		if input.BillingModelSource == BillingModelSourceChannelMapped && input.ChannelMappedModel != "" && input.ChannelMappedModel != input.OriginalModel {
+			billingModel = input.ChannelMappedModel
+		}
+		if input.BillingModelSource == BillingModelSourceRequested && input.OriginalModel != "" {
+			billingModel = input.OriginalModel
+		}
 	}
 	billingModels := usageBillingModelCandidates(
 		billingModel,
@@ -239,6 +248,10 @@ func (s *OpenAIGatewayService) RecordUsage(ctx context.Context, input *OpenAIRec
 		result.UpstreamModel,
 		result.Model,
 	)
+	if switchedBillingModel != "" {
+		// 切换后的记账模型固定为切换前的分组模型，不参与任何兜底候选。
+		billingModels = []string{switchedBillingModel}
+	}
 	billingModels = s.filterCNProviderBillingModelCandidates(ctx, account, apiKey, billingModels)
 	serviceTier := ""
 	if result.ServiceTier != nil {
@@ -369,6 +382,11 @@ func (s *OpenAIGatewayService) RecordUsage(ctx context.Context, input *OpenAIRec
 	requestedModel := result.Model
 	if input.OriginalModel != "" {
 		requestedModel = input.OriginalModel
+	}
+	// 分组自动切换改写请求模型时，日志中的请求模型还原为切换前的分组模型，
+	// 与计费口径保持一致（实际转发模型仍记录在 upstream_model 中）。
+	if switchedModel := groupSwitchOriginalModel(ctx); switchedModel != "" {
+		requestedModel = switchedModel
 	}
 	sentModel := upstreamSentModel(result.Model, result.UpstreamModel)
 	if result.UpstreamResponseModelConflict {
@@ -508,6 +526,9 @@ func (s *OpenAIGatewayService) RecordUsage(ctx context.Context, input *OpenAIRec
 		writeUsageLogBestEffort(ctx, s.usageLogRepo, usageLog, "service.openai_gateway")
 		logger.LegacyPrintf("service.openai_gateway", "[SIMPLE MODE] Usage recorded (not billed): user=%d, tokens=%d", usageLog.UserID, usageLog.TotalTokens())
 		s.deferredService.ScheduleLastUsedUpdate(account.ID)
+		if !input.CyberBlocked {
+			recordGroupAutoSwitchBestEffort(ctx, input.APIKeyService, apiKey)
+		}
 		return nil
 	}
 
@@ -538,6 +559,10 @@ func (s *OpenAIGatewayService) RecordUsage(ctx context.Context, input *OpenAIRec
 		return billingErr
 	}
 	writeUsageLogBestEffort(ctx, s.usageLogRepo, usageLog, "service.openai_gateway")
+	// cyber 拒绝是失败请求，不计入"成功请求"统计。
+	if !input.CyberBlocked {
+		recordGroupAutoSwitchBestEffort(ctx, input.APIKeyService, apiKey)
+	}
 
 	return nil
 }

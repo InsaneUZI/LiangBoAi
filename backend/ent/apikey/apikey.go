@@ -55,6 +55,14 @@ const (
 	FieldUsage1d = "usage_1d"
 	// FieldUsage7d holds the string denoting the usage_7d field in the database.
 	FieldUsage7d = "usage_7d"
+	// FieldGroupSwitchCount holds the string denoting the group_switch_count field in the database.
+	FieldGroupSwitchCount = "group_switch_count"
+	// FieldGroupSwitchCountGroupID holds the string denoting the group_switch_count_group_id field in the database.
+	FieldGroupSwitchCountGroupID = "group_switch_count_group_id"
+	// FieldGroupSwitchModel holds the string denoting the group_switch_model field in the database.
+	FieldGroupSwitchModel = "group_switch_model"
+	// FieldGroupSwitchSourceGroupID holds the string denoting the group_switch_source_group_id field in the database.
+	FieldGroupSwitchSourceGroupID = "group_switch_source_group_id"
 	// FieldWindow5hStart holds the string denoting the window_5h_start field in the database.
 	FieldWindow5hStart = "window_5h_start"
 	// FieldWindow1dStart holds the string denoting the window_1d_start field in the database.
@@ -115,6 +123,10 @@ var Columns = []string{
 	FieldUsage5h,
 	FieldUsage1d,
 	FieldUsage7d,
+	FieldGroupSwitchCount,
+	FieldGroupSwitchCountGroupID,
+	FieldGroupSwitchModel,
+	FieldGroupSwitchSourceGroupID,
 	FieldWindow5hStart,
 	FieldWindow1dStart,
 	FieldWindow7dStart,
@@ -168,6 +180,10 @@ var (
 	DefaultUsage1d float64
 	// DefaultUsage7d holds the default value on creation for the "usage_7d" field.
 	DefaultUsage7d float64
+	// DefaultGroupSwitchCount holds the default value on creation for the "group_switch_count" field.
+	DefaultGroupSwitchCount int
+	// DefaultGroupSwitchModel holds the default value on creation for the "group_switch_model" field.
+	DefaultGroupSwitchModel string
 )
 
 // OrderOption defines the ordering options for the APIKey queries.
@@ -266,6 +282,26 @@ func ByUsage1d(opts ...sql.OrderTermOption) OrderOption {
 // ByUsage7d orders the results by the usage_7d field.
 func ByUsage7d(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUsage7d, opts...).ToFunc()
+}
+
+// ByGroupSwitchCount orders the results by the group_switch_count field.
+func ByGroupSwitchCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGroupSwitchCount, opts...).ToFunc()
+}
+
+// ByGroupSwitchCountGroupID orders the results by the group_switch_count_group_id field.
+func ByGroupSwitchCountGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGroupSwitchCountGroupID, opts...).ToFunc()
+}
+
+// ByGroupSwitchModel orders the results by the group_switch_model field.
+func ByGroupSwitchModel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGroupSwitchModel, opts...).ToFunc()
+}
+
+// ByGroupSwitchSourceGroupID orders the results by the group_switch_source_group_id field.
+func ByGroupSwitchSourceGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGroupSwitchSourceGroupID, opts...).ToFunc()
 }
 
 // ByWindow5hStart orders the results by the window_5h_start field.

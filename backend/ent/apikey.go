@@ -60,6 +60,14 @@ type APIKey struct {
 	Usage1d float64 `json:"usage_1d,omitempty"`
 	// Used amount in USD for the current 7d window
 	Usage7d float64 `json:"usage_7d,omitempty"`
+	// 当前分组上累计的成功请求数（用于自动切换分组）
+	GroupSwitchCount int `json:"group_switch_count,omitempty"`
+	// 自动切换计数所属的分组 ID
+	GroupSwitchCountGroupID *int64 `json:"group_switch_count_group_id,omitempty"`
+	// 自动切换后写入的模型覆盖值；非空时网关强制用它替换请求模型
+	GroupSwitchModel string `json:"group_switch_model,omitempty"`
+	// 自动切换前的原始分组 ID；会话级切换时新会话首请求路由回该分组
+	GroupSwitchSourceGroupID *int64 `json:"group_switch_source_group_id,omitempty"`
 	// Start time of the current 5h rate limit window
 	Window5hStart *time.Time `json:"window_5h_start,omitempty"`
 	// Start time of the current 1d rate limit window
@@ -125,9 +133,9 @@ func (*APIKey) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case apikey.FieldQuota, apikey.FieldQuotaUsed, apikey.FieldRateLimit5h, apikey.FieldRateLimit1d, apikey.FieldRateLimit7d, apikey.FieldUsage5h, apikey.FieldUsage1d, apikey.FieldUsage7d:
 			values[i] = new(sql.NullFloat64)
-		case apikey.FieldID, apikey.FieldUserID, apikey.FieldGroupID:
+		case apikey.FieldID, apikey.FieldUserID, apikey.FieldGroupID, apikey.FieldGroupSwitchCount, apikey.FieldGroupSwitchCountGroupID, apikey.FieldGroupSwitchSourceGroupID:
 			values[i] = new(sql.NullInt64)
-		case apikey.FieldKey, apikey.FieldName, apikey.FieldStatus:
+		case apikey.FieldKey, apikey.FieldName, apikey.FieldStatus, apikey.FieldGroupSwitchModel:
 			values[i] = new(sql.NullString)
 		case apikey.FieldCreatedAt, apikey.FieldUpdatedAt, apikey.FieldDeletedAt, apikey.FieldLastUsedAt, apikey.FieldExpiresAt, apikey.FieldWindow5hStart, apikey.FieldWindow1dStart, apikey.FieldWindow7dStart:
 			values[i] = new(sql.NullTime)
@@ -280,6 +288,32 @@ func (_m *APIKey) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Usage7d = value.Float64
 			}
+		case apikey.FieldGroupSwitchCount:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field group_switch_count", values[i])
+			} else if value.Valid {
+				_m.GroupSwitchCount = int(value.Int64)
+			}
+		case apikey.FieldGroupSwitchCountGroupID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field group_switch_count_group_id", values[i])
+			} else if value.Valid {
+				_m.GroupSwitchCountGroupID = new(int64)
+				*_m.GroupSwitchCountGroupID = value.Int64
+			}
+		case apikey.FieldGroupSwitchModel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field group_switch_model", values[i])
+			} else if value.Valid {
+				_m.GroupSwitchModel = value.String
+			}
+		case apikey.FieldGroupSwitchSourceGroupID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field group_switch_source_group_id", values[i])
+			} else if value.Valid {
+				_m.GroupSwitchSourceGroupID = new(int64)
+				*_m.GroupSwitchSourceGroupID = value.Int64
+			}
 		case apikey.FieldWindow5hStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field window_5h_start", values[i])
@@ -419,6 +453,22 @@ func (_m *APIKey) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("usage_7d=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Usage7d))
+	builder.WriteString(", ")
+	builder.WriteString("group_switch_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.GroupSwitchCount))
+	builder.WriteString(", ")
+	if v := _m.GroupSwitchCountGroupID; v != nil {
+		builder.WriteString("group_switch_count_group_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("group_switch_model=")
+	builder.WriteString(_m.GroupSwitchModel)
+	builder.WriteString(", ")
+	if v := _m.GroupSwitchSourceGroupID; v != nil {
+		builder.WriteString("group_switch_source_group_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.Window5hStart; v != nil {
 		builder.WriteString("window_5h_start=")

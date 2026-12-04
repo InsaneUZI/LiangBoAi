@@ -1071,6 +1071,12 @@ type BillingGroupInfo struct {
 }
 
 // GetBillingGroupInfo loads display text only when requested by the billing endpoint.
+// GetGroupByID 按 ID 加载分组（Lite，不含账号计数）。
+// 供 handler 在会话级分组切换时路由回原始分组使用。
+func (s *APIKeyService) GetGroupByID(ctx context.Context, groupID int64) (*Group, error) {
+	return s.groupRepo.GetByIDLite(ctx, groupID)
+}
+
 func (s *APIKeyService) GetBillingGroupInfo(ctx context.Context, groupID int64, language string) (*BillingGroupInfo, error) {
 	group, err := s.groupRepo.GetByIDLite(ctx, groupID)
 	if err != nil {

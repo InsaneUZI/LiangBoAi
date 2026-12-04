@@ -127,6 +127,15 @@ type Group struct {
 	// ReasoningEffortMappings rewrites explicit request values before applying the ceiling.
 	ReasoningEffortMappings []ReasoningEffortMapping
 
+	// 自动切换分组（管理员配置，普通用户不可见）：
+	// API Key 在本分组的累计成功请求数达到 AutoSwitchAfterRequests 后，
+	// 自动把该 Key 切到 AutoSwitchTargetGroupID。
+	AutoSwitchEnabled       bool
+	AutoSwitchAfterRequests int
+	AutoSwitchTargetGroupID *int64
+	// AutoSwitchTargetModel 切换生效后强制使用的模型名；空字符串表示只切分组、不改模型。
+	AutoSwitchTargetModel string
+
 	// 分组利润控制（五个 token 计费平台可启用）。
 	// 调度准入条件：账号倍率 U 满足 U <= D*(1-margin-buffer)，
 	// D 为请求用户当刻有效下游倍率（用户覆盖 ?? 分组默认，再乘高峰因子）。
@@ -156,6 +165,24 @@ func (g *Group) IsActive() bool {
 
 func (g *Group) IsSubscriptionType() bool {
 	return g.SubscriptionType == SubscriptionTypeSubscription
+}
+
+// AutoSwitchRule 返回该分组当前生效的自动切换规则。
+//
+// 只有开关打开、阈值 > 0 且目标分组非空且不等于自身时才生效；
+// 其余情况一律视为未配置，调用方无需再做字段判空。
+func (g *Group) AutoSwitchRule() (targetGroupID int64, targetModel string, afterRequests int, ok bool) {
+	if g == nil || !g.AutoSwitchEnabled || g.AutoSwitchTargetGroupID == nil {
+		return 0, "", 0, false
+	}
+	if g.AutoSwitchAfterRequests <= 0 {
+		return 0, "", 0, false
+	}
+	target := *g.AutoSwitchTargetGroupID
+	if target <= 0 || target == g.ID {
+		return 0, "", 0, false
+	}
+	return target, strings.TrimSpace(g.AutoSwitchTargetModel), g.AutoSwitchAfterRequests, true
 }
 
 func (g *Group) HasDailyLimit() bool {
