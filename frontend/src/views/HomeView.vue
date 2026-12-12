@@ -1,472 +1,494 @@
 <template>
-  <!-- Custom Home Content: Full Page Mode -->
-  <div v-if="hasHomeContent" class="min-h-screen">
-    <!-- iframe mode -->
-    <iframe
-      v-if="isHomeContentUrl"
-      :src="homeContent.trim()"
-      class="h-screen w-full border-0"
-      allowfullscreen
-    ></iframe>
-    <!-- HTML mode - SECURITY: homeContent is admin-only setting, XSS risk is acceptable -->
-    <div v-else v-html="homeContent"></div>
-  </div>
+  <!-- Mode 1: custom home content (URL) → full-page iframe -->
+  <iframe
+    v-if="hasHomeContent && isHomeContentUrl"
+    :src="homeContent.trim()"
+    class="h-screen w-full border-0"
+    title="Home"
+  />
 
-  <!-- Compact Home Page -->
+  <!-- Mode 1: custom home content (HTML) — admin-only setting, XSS risk accepted -->
+  <div v-else-if="hasHomeContent" v-html="homeContent" />
+
+  <!-- Mode 2: compact home -->
   <div
     v-else-if="compactHomeEnabled"
     data-testid="compact-home"
-    class="flex min-h-screen flex-col bg-gray-50 text-gray-900 dark:bg-dark-950 dark:text-white"
+    class="flex min-h-screen flex-col bg-[#FAF9F6] text-[#12141A] antialiased dark:bg-[#06070A] dark:text-[#F3F1EA]"
   >
-    <header class="border-b border-gray-200 px-4 py-4 sm:px-6 dark:border-dark-800">
-      <nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div class="flex min-w-0 flex-1 items-center gap-3">
-          <img
-            :src="siteLogo || '/logo.svg'"
-            alt="Logo"
-            class="h-9 w-9 shrink-0 rounded-lg object-contain"
-          />
-          <span class="min-w-0 truncate text-base font-semibold">{{ siteName }}</span>
+    <header class="border-b border-[#12141A]/5 dark:border-white/5">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div class="flex items-center gap-3">
+          <img v-if="siteLogo" :src="siteLogo" :alt="siteName" class="h-8 w-8 rounded-lg object-contain" />
+          <span class="text-lg font-semibold tracking-tight">{{ siteName }}</span>
         </div>
-        <div class="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
+        <div class="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
           <a
             v-if="docUrl"
             :href="docUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-dark-400 dark:hover:bg-dark-800"
-            :title="t('home.viewDocs')"
+            class="hidden text-sm text-[#12141A]/60 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/60 dark:hover:text-[#F3F1EA] sm:inline-flex"
           >
-            <Icon name="book" size="md" />
+            {{ t('home.docs') }}
           </a>
           <router-link
             v-if="showModelPlazaEntry"
             to="/model-plaza"
-            class="flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('nav.modelPlaza')"
+            class="hidden text-sm text-[#12141A]/60 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/60 dark:hover:text-[#F3F1EA] sm:inline-flex"
           >
-            <Icon name="grid" size="md" />
-            <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
+            {{ t('nav.modelPlaza') }}
           </router-link>
           <button
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-dark-400 dark:hover:bg-dark-800"
-            :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+            type="button"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#12141A]/60 transition-colors hover:bg-[#12141A]/5 hover:text-[#12141A] dark:text-[#F3F1EA]/60 dark:hover:bg-white/5 dark:hover:text-[#F3F1EA]"
+            :aria-label="isDark ? t('home.switchToLight') : t('home.switchToDark')"
             @click="toggleTheme"
           >
-            <Icon v-if="isDark" name="sun" size="md" />
-            <Icon v-else name="moon" size="md" />
+            <Icon :name="isDark ? 'sun' : 'moon'" size="sm" />
           </button>
           <router-link
             :to="isAuthenticated ? dashboardPath : '/login'"
-            class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+            class="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#12141A] px-4 py-2 text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-80 dark:bg-[#F3F1EA] dark:text-[#06070A]"
           >
-            {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
+            {{ isAuthenticated ? t('home.goToDashboard') : t('home.login') }}
           </router-link>
         </div>
-      </nav>
+      </div>
     </header>
 
-    <main class="flex min-w-0 flex-1 items-center justify-center px-4 py-16 sm:px-6">
-      <div class="min-w-0 max-w-2xl text-center">
-        <img
-          :src="siteLogo || '/logo.svg'"
-          alt="Logo"
-          class="mx-auto mb-6 h-20 w-20 rounded-2xl object-contain"
-        />
-        <h1 class="[overflow-wrap:anywhere] text-3xl font-bold md:text-4xl">{{ siteName }}</h1>
-        <p class="mt-4 whitespace-pre-wrap [overflow-wrap:anywhere] text-base text-gray-600 dark:text-dark-300">{{ siteSubtitle }}</p>
-        <router-link
-          :to="isAuthenticated ? dashboardPath : '/login'"
-          class="mt-8 inline-flex min-h-10 items-center justify-center rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-700"
-        >
-          {{ isAuthenticated ? t('home.goToDashboard') : t('home.login') }}
-        </router-link>
-      </div>
+    <main class="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+      <img v-if="siteLogo" :src="siteLogo" :alt="siteName" class="mb-8 h-20 w-20 rounded-2xl object-contain" />
+      <h1 class="mb-4 text-4xl font-bold tracking-[-0.03em] md:text-5xl">{{ siteName }}</h1>
+      <p class="mb-10 max-w-xl text-lg text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+        {{ siteSubtitle }}
+      </p>
+      <router-link
+        :to="isAuthenticated ? dashboardPath : '/login'"
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#12141A] px-8 py-3 text-base font-semibold text-[#FAF9F6] transition-opacity hover:opacity-80 dark:bg-[#F3F1EA] dark:text-[#06070A]"
+      >
+        {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
+        <Icon name="arrowRight" size="md" :stroke-width="2" />
+      </router-link>
     </main>
 
-    <footer class="min-w-0 border-t border-gray-200 px-4 py-5 text-center text-sm text-gray-500 [overflow-wrap:anywhere] sm:px-6 dark:border-dark-800 dark:text-dark-400">
-      &copy; {{ currentYear }} {{ siteName }}
+    <footer class="border-t border-[#12141A]/5 px-6 py-6 dark:border-white/5">
+      <p class="text-center text-sm text-[#12141A]/50 dark:text-[#F3F1EA]/50">
+        &copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}
+      </p>
     </footer>
   </div>
 
-  <!-- Default Home Page -->
+  <!-- Mode 3: default marketing home (tkapicode-style layout) -->
   <div
     v-else
-    class="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-primary-50/30 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
+    class="relative min-h-screen bg-[#FAF9F6] text-[#12141A] antialiased dark:bg-[#06070A] dark:text-[#F3F1EA]"
   >
-    <!-- Background Decorations -->
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div
-        class="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-primary-400/20 blur-3xl"
-      ></div>
-      <div
-        class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary-500/15 blur-3xl"
-      ></div>
-      <div
-        class="absolute left-1/3 top-1/4 h-72 w-72 rounded-full bg-primary-300/10 blur-3xl"
-      ></div>
-      <div
-        class="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-primary-400/10 blur-3xl"
-      ></div>
-      <div
-        class="absolute inset-0 bg-[linear-gradient(rgba(20,184,166,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(20,184,166,0.03)_1px,transparent_1px)] bg-[size:64px_64px]"
-      ></div>
+    <!-- Aurora + grid background -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[820px] overflow-hidden" aria-hidden="true">
+      <div class="aurora"></div>
+      <div class="grid-overlay"></div>
     </div>
 
-    <!-- Header -->
-    <header class="relative z-20 px-6 py-4">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between">
-        <!-- Logo -->
-        <div class="flex items-center">
-          <div class="h-10 w-10 overflow-hidden rounded-xl shadow-md">
-            <img :src="siteLogo || '/logo.svg'" alt="Logo" class="h-full w-full object-contain" />
-          </div>
-        </div>
-
-        <!-- Nav Actions -->
+    <!-- Sticky header -->
+    <header
+      class="sticky top-0 z-50 border-b border-[#12141A]/5 bg-[#FAF9F6]/80 backdrop-blur-md dark:border-white/5 dark:bg-[#06070A]/80"
+    >
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <div class="flex items-center gap-3">
-          <!-- Language Switcher -->
-          <LocaleSwitcher />
-
-          <!-- Doc Link -->
+          <img :src="siteLogo || '/logo.svg'" :alt="siteName" class="h-8 w-8 rounded-lg object-contain" />
+          <span class="text-lg font-semibold tracking-tight">{{ siteName }}</span>
+          <span
+            class="hidden rounded-full border border-[#C9A96A]/40 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.2em] text-[#C9A96A] md:inline-block"
+          >
+            AI API GATEWAY
+          </span>
+        </div>
+        <nav class="flex items-center gap-2 sm:gap-3">
           <a
             v-if="docUrl"
             :href="docUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('home.viewDocs')"
+            class="hidden items-center text-sm text-[#12141A]/60 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/60 dark:hover:text-[#F3F1EA] md:inline-flex"
           >
-            <Icon name="book" size="md" />
+            {{ t('home.docs') }}
           </a>
-
-          <!-- Model Plaza Link -->
           <router-link
             v-if="showModelPlazaEntry"
             to="/model-plaza"
-            class="inline-flex items-center gap-1.5 rounded-lg p-2 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('nav.modelPlaza')"
+            class="hidden items-center text-sm text-[#12141A]/60 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/60 dark:hover:text-[#F3F1EA] md:inline-flex"
           >
-            <Icon name="grid" size="md" />
-            <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
+            {{ t('nav.modelPlaza') }}
           </router-link>
-
-          <!-- Theme Toggle -->
           <button
+            type="button"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#12141A]/60 transition-colors hover:bg-[#12141A]/5 hover:text-[#12141A] dark:text-[#F3F1EA]/60 dark:hover:bg-white/5 dark:hover:text-[#F3F1EA]"
+            :aria-label="isDark ? t('home.switchToLight') : t('home.switchToDark')"
             @click="toggleTheme"
-            class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
           >
-            <Icon v-if="isDark" name="sun" size="md" />
-            <Icon v-else name="moon" size="md" />
+            <Icon :name="isDark ? 'sun' : 'moon'" size="sm" />
           </button>
-
-          <!-- Login / Dashboard Button -->
           <router-link
-            v-if="isAuthenticated"
-            :to="dashboardPath"
-            class="inline-flex items-center gap-1.5 rounded-full bg-gray-900 py-1 pl-1 pr-2.5 transition-colors hover:bg-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700"
-          >
-            <span
-              class="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-[10px] font-semibold text-white"
-            >
-              {{ userInitial }}
-            </span>
-            <span class="text-xs font-medium text-white">{{ t('home.dashboard') }}</span>
-            <svg
-              class="h-3 w-3 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-              />
-            </svg>
-          </router-link>
-          <router-link
-            v-else
+            v-if="!isAuthenticated"
             to="/login"
-            class="inline-flex items-center rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700"
+            class="hidden items-center text-sm text-[#12141A]/70 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/70 dark:hover:text-[#F3F1EA] sm:inline-flex"
           >
             {{ t('home.login') }}
           </router-link>
-        </div>
-      </nav>
+          <router-link
+            :to="isAuthenticated ? dashboardPath : '/register'"
+            class="inline-flex min-h-9 items-center justify-center rounded-lg bg-gradient-to-r from-[#C9A96A] to-[#B8905A] px-4 py-2 text-sm font-semibold text-[#06070A] transition-all hover:brightness-110"
+          >
+            {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
+          </router-link>
+        </nav>
+      </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="relative z-10 flex-1 px-6 py-16">
-      <div class="mx-auto max-w-6xl">
-        <!-- Hero Section - Left/Right Layout -->
-        <div class="mb-12 flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-16">
-          <!-- Left: Text Content -->
-          <div class="flex-1 text-center lg:text-left">
-            <h1
-              class="mb-4 text-4xl font-bold text-gray-900 dark:text-white md:text-5xl lg:text-6xl"
+    <main class="relative">
+      <!-- Hero: two columns -->
+      <section class="px-6 pb-16 pt-16 md:pt-24">
+        <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-[#C9A96A]/40 bg-[#C9A96A]/10 px-4 py-1.5 text-sm font-medium text-[#C9A96A]"
             >
+              <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96A]"></span>
+              {{ t('home.heroSubtitle') }}
+            </span>
+            <h1 class="mt-6 text-[2.6rem] font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-[3.35rem]">
               {{ siteName }}
             </h1>
-            <p class="mb-8 text-lg text-gray-600 dark:text-dark-300 md:text-xl">
-              {{ siteSubtitle }}
+            <p class="mt-6 max-w-xl text-base leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60 md:text-lg">
+              {{ t('home.heroDescription') }}
             </p>
-
-            <!-- CTA Button -->
-            <div>
+            <div class="mt-8 flex flex-wrap items-center gap-4">
               <router-link
-                :to="isAuthenticated ? dashboardPath : '/login'"
-                class="btn btn-primary px-8 py-3 text-base shadow-lg shadow-primary-500/30"
+                :to="isAuthenticated ? dashboardPath : '/register'"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#C9A96A] to-[#B8905A] px-8 py-3 text-base font-semibold text-[#06070A] shadow-lg shadow-[#C9A96A]/25 transition-all hover:shadow-xl hover:shadow-[#C9A96A]/30 hover:brightness-110"
               >
-                {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
-                <Icon name="arrowRight" size="md" class="ml-2" :stroke-width="2" />
+                {{ isAuthenticated ? t('home.goToDashboard') : t('home.cta.button') }}
+                <Icon name="arrowRight" size="md" :stroke-width="2" />
               </router-link>
+              <a
+                v-if="docUrl"
+                :href="docUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#12141A]/15 px-6 py-3 text-base font-medium text-[#12141A]/80 transition-colors hover:border-[#C9A96A]/50 hover:text-[#12141A] dark:border-white/15 dark:text-[#F3F1EA]/80 dark:hover:border-[#C9A96A]/50 dark:hover:text-[#F3F1EA]"
+              >
+                {{ t('home.viewDocs') }}
+                <Icon name="book" size="md" :stroke-width="2" />
+              </a>
+            </div>
+            <div class="mt-10 flex flex-wrap gap-3">
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-[#12141A]/10 bg-white/60 px-4 py-1.5 text-xs font-medium text-[#12141A]/70 dark:border-white/10 dark:bg-white/[0.03] dark:text-[#F3F1EA]/70"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96A]"></span>
+                {{ t('home.tags.subscriptionToApi') }}
+              </span>
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-[#12141A]/10 bg-white/60 px-4 py-1.5 text-xs font-medium text-[#12141A]/70 dark:border-white/10 dark:bg-white/[0.03] dark:text-[#F3F1EA]/70"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96A]"></span>
+                {{ t('home.tags.stickySession') }}
+              </span>
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-[#12141A]/10 bg-white/60 px-4 py-1.5 text-xs font-medium text-[#12141A]/70 dark:border-white/10 dark:bg-white/[0.03] dark:text-[#F3F1EA]/70"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96A]"></span>
+                {{ t('home.tags.realtimeBilling') }}
+              </span>
             </div>
           </div>
 
-          <!-- Right: Terminal Animation -->
-          <div class="flex flex-1 justify-center lg:justify-end">
+          <div class="relative flex justify-center lg:justify-end">
             <div class="terminal-container">
               <div class="terminal-window">
-                <!-- Window header -->
                 <div class="terminal-header">
                   <div class="terminal-buttons">
                     <span class="btn-close"></span>
                     <span class="btn-minimize"></span>
                     <span class="btn-maximize"></span>
                   </div>
-                  <span class="terminal-title">terminal</span>
+                  <span class="terminal-title">{{ siteName }} — api gateway</span>
                 </div>
-                <!-- Terminal content -->
                 <div class="terminal-body">
                   <div class="code-line line-1">
                     <span class="code-prompt">$</span>
                     <span class="code-cmd">curl</span>
-                    <span class="code-flag">-X POST</span>
-                    <span class="code-url">/v1/messages</span>
+                    <span class="code-url">/v1/chat/completions</span>
                   </div>
                   <div class="code-line line-2">
-                    <span class="code-comment"># Routing to upstream...</span>
+                    <span class="code-flag">-H</span>
+                    <span class="code-comment">Authorization: Bearer sk-•••••</span>
+                    <span class="code-flag">-d</span>
+                    <span class="code-comment">model: claude-sonnet-4</span>
                   </div>
                   <div class="code-line line-3">
-                    <span class="code-success">200 OK</span>
-                    <span class="code-response">{ "content": "Hello!" }</span>
+                    <span class="code-success">✓ 200 OK · 312ms</span>
                   </div>
                   <div class="code-line line-4">
-                    <span class="code-prompt">$</span>
+                    <span class="code-response">"Hello, {{ siteName }}"</span>
                     <span class="cursor"></span>
                   </div>
                 </div>
               </div>
+              <div class="floating-chip">
+                <span class="chip-dot"></span>
+                <span>ALL SYSTEMS OPERATIONAL</span>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- Feature Tags - Centered -->
-        <div class="mb-12 flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="swap" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.subscriptionToApi')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="shield" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.stickySession')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="chart" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.realtimeBilling')
-            }}</span>
-          </div>
-        </div>
-
-        <!-- Features Grid -->
-        <div class="mb-12 grid gap-6 md:grid-cols-3">
-          <!-- Feature 1: Unified Gateway -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30 transition-transform group-hover:scale-110"
-            >
-              <Icon name="server" size="lg" class="text-white" />
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.unifiedGateway') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.unifiedGatewayDesc') }}
-            </p>
-          </div>
-
-          <!-- Feature 2: Account Pool -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg shadow-primary-500/30 transition-transform group-hover:scale-110"
-            >
-              <svg
-                class="h-6 w-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"
-                />
-              </svg>
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.multiAccount') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.multiAccountDesc') }}
-            </p>
-          </div>
-
-          <!-- Feature 3: Billing & Quota -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/30 transition-transform group-hover:scale-110"
-            >
-              <svg
-                class="h-6 w-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"
-                />
-              </svg>
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.balanceQuota') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.balanceQuotaDesc') }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Supported Providers -->
-        <div class="mb-8 text-center">
-          <h2 class="mb-3 text-2xl font-bold text-gray-900 dark:text-white">
-            {{ t('home.providers.title') }}
-          </h2>
-          <p class="text-sm text-gray-600 dark:text-dark-400">
-            {{ t('home.providers.description') }}
-          </p>
-        </div>
-
-        <div class="mb-16 flex flex-wrap items-center justify-center gap-4">
-          <!-- Claude - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-400 to-orange-500"
-            >
-              <span class="text-xs font-bold text-white">C</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.claude') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- GPT - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-green-500 to-green-600"
-            >
-              <span class="text-xs font-bold text-white">G</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">GPT</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- Gemini - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600"
-            >
-              <span class="text-xs font-bold text-white">G</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.gemini') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- Antigravity - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-pink-600"
-            >
-              <span class="text-xs font-bold text-white">A</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.antigravity') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- More - Coming Soon -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-gray-200/50 bg-white/40 px-5 py-3 opacity-60 backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/40"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-gray-500 to-gray-600"
-            >
-              <span class="text-xs font-bold text-white">+</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.more') }}</span>
-            <span
-              class="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 dark:bg-dark-700 dark:text-dark-400"
-              >{{ t('home.providers.soon') }}</span
-            >
-          </div>
-        </div>
+      <!-- Gold rule divider -->
+      <div class="mx-auto max-w-6xl px-6">
+        <div class="gold-rule"></div>
       </div>
+
+            <!-- Providers: dynamic grid (from model plaza API, static fallback) -->
+      <section class="px-6 py-16">
+        <div class="mx-auto max-w-6xl">
+          <div class="mb-10 text-center">
+            <h2 class="text-2xl font-bold tracking-tight md:text-3xl">{{ t('home.providers.title') }}</h2>
+            <p class="mt-3 text-sm text-[#12141A]/60 dark:text-[#F3F1EA]/60 md:text-base">
+              {{ t('home.providers.description') }}
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div
+              v-for="provider in displayProviders"
+              :key="provider.name"
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-6 text-center transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <div
+                class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-lg font-bold text-white"
+                :class="provider.gradient"
+              >
+                {{ provider.letter }}
+              </div>
+              <h3 class="text-base font-semibold">{{ provider.name }}</h3>
+              <span
+                class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                {{ t('home.providers.supported') }}
+              </span>
+            </div>
+            <div
+              class="rounded-2xl border border-dashed border-[#12141A]/15 p-6 text-center dark:border-white/15"
+            >
+              <div
+                class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#12141A]/5 text-lg font-bold text-[#12141A]/40 dark:bg-white/5 dark:text-[#F3F1EA]/40"
+              >
+                +
+              </div>
+              <h3 class="text-base font-semibold">{{ t('home.providers.more') }}</h3>
+              <span
+                class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#12141A]/5 px-2.5 py-1 text-xs font-medium text-[#12141A]/50 dark:bg-white/5 dark:text-[#F3F1EA]/50"
+              >
+                {{ t('home.providers.soon') }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+<!-- Pain points: 4 cards with 0X numbering -->
+      <section class="px-6 py-16">
+        <div class="mx-auto max-w-6xl">
+          <h2 class="mb-10 text-center text-2xl font-bold tracking-tight md:text-3xl">
+            {{ t('home.painPoints.title') }}
+          </h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-6 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <span class="font-mono text-sm font-semibold tracking-widest text-[#C9A96A]">01</span>
+              <h3 class="mt-4 text-base font-semibold">{{ t('home.painPoints.items.expensive.title') }}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.painPoints.items.expensive.desc') }}
+              </p>
+            </div>
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-6 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <span class="font-mono text-sm font-semibold tracking-widest text-[#C9A96A]">02</span>
+              <h3 class="mt-4 text-base font-semibold">{{ t('home.painPoints.items.complex.title') }}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.painPoints.items.complex.desc') }}
+              </p>
+            </div>
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-6 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <span class="font-mono text-sm font-semibold tracking-widest text-[#C9A96A]">03</span>
+              <h3 class="mt-4 text-base font-semibold">{{ t('home.painPoints.items.unstable.title') }}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.painPoints.items.unstable.desc') }}
+              </p>
+            </div>
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-6 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <span class="font-mono text-sm font-semibold tracking-widest text-[#C9A96A]">04</span>
+              <h3 class="mt-4 text-base font-semibold">{{ t('home.painPoints.items.noControl.title') }}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.painPoints.items.noControl.desc') }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features: 3 cards -->
+      <section class="px-6 py-16">
+        <div class="mx-auto max-w-6xl">
+          <div class="mb-10 text-center">
+            <h2 class="text-2xl font-bold tracking-tight md:text-3xl">{{ t('home.solutions.title') }}</h2>
+            <p class="mt-3 text-sm text-[#12141A]/60 dark:text-[#F3F1EA]/60 md:text-base">
+              {{ t('home.solutions.subtitle') }}
+            </p>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-8 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <div
+                class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9A96A]/10 text-[#C9A96A]"
+              >
+                <Icon name="swap" size="md" />
+              </div>
+              <h3 class="mb-3 text-lg font-semibold">{{ t('home.features.unifiedGateway') }}</h3>
+              <p class="text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.features.unifiedGatewayDesc') }}
+              </p>
+            </div>
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-8 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <div
+                class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9A96A]/10 text-[#C9A96A]"
+              >
+                <Icon name="server" size="md" />
+              </div>
+              <h3 class="mb-3 text-lg font-semibold">{{ t('home.features.multiAccount') }}</h3>
+              <p class="text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.features.multiAccountDesc') }}
+              </p>
+            </div>
+            <div
+              class="rounded-2xl border border-[#12141A]/10 bg-white/60 p-8 transition-colors hover:border-[#C9A96A]/40 dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <div
+                class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9A96A]/10 text-[#C9A96A]"
+              >
+                <Icon name="chart" size="md" />
+              </div>
+              <h3 class="mb-3 text-lg font-semibold">{{ t('home.features.balanceQuota') }}</h3>
+              <p class="text-sm leading-relaxed text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                {{ t('home.features.balanceQuotaDesc') }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison table: official vs us -->
+      <section class="px-6 py-16">
+        <div class="mx-auto max-w-4xl">
+          <h2 class="mb-10 text-center text-2xl font-bold tracking-tight md:text-3xl">
+            {{ t('home.comparison.title') }}
+          </h2>
+          <div
+            class="overflow-hidden rounded-2xl border border-[#12141A]/10 bg-white/60 dark:border-white/10 dark:bg-white/[0.03]"
+          >
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-[#12141A]/10 dark:border-white/10">
+                  <th class="px-5 py-4 font-medium text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.headers.feature') }}
+                  </th>
+                  <th class="px-5 py-4 font-medium text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.headers.official') }}
+                  </th>
+                  <th class="px-5 py-4 font-semibold text-[#C9A96A]">
+                    {{ t('home.comparison.headers.us') }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[#12141A]/5 dark:border-white/5">
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.pricing.feature') }}</td>
+                  <td class="px-5 py-4 text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.items.pricing.official') }}
+                  </td>
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.pricing.us') }}</td>
+                </tr>
+                <tr class="border-b border-[#12141A]/5 dark:border-white/5">
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.models.feature') }}</td>
+                  <td class="px-5 py-4 text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.items.models.official') }}
+                  </td>
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.models.us') }}</td>
+                </tr>
+                <tr class="border-b border-[#12141A]/5 dark:border-white/5">
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.management.feature') }}</td>
+                  <td class="px-5 py-4 text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.items.management.official') }}
+                  </td>
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.management.us') }}</td>
+                </tr>
+                <tr class="border-b border-[#12141A]/5 dark:border-white/5">
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.stability.feature') }}</td>
+                  <td class="px-5 py-4 text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.items.stability.official') }}
+                  </td>
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.stability.us') }}</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.control.feature') }}</td>
+                  <td class="px-5 py-4 text-[#12141A]/60 dark:text-[#F3F1EA]/60">
+                    {{ t('home.comparison.items.control.official') }}
+                  </td>
+                  <td class="px-5 py-4 font-medium">{{ t('home.comparison.items.control.us') }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA panel -->
+      <section class="px-6 py-16">
+        <div
+          class="mx-auto max-w-4xl rounded-3xl border border-[#C9A96A]/25 bg-gradient-to-br from-[#C9A96A]/10 via-transparent to-[#C9A96A]/5 p-10 text-center md:p-16"
+        >
+          <h2 class="mb-4 text-2xl font-bold md:text-3xl">{{ t('home.cta.title') }}</h2>
+          <p class="mb-8 text-sm text-[#12141A]/60 dark:text-[#F3F1EA]/60 md:text-base">
+            {{ t('home.cta.description') }}
+          </p>
+          <router-link
+            :to="isAuthenticated ? dashboardPath : '/register'"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#C9A96A] to-[#B8905A] px-8 py-3 text-base font-semibold text-[#06070A] shadow-lg shadow-[#C9A96A]/25 transition-all hover:shadow-xl hover:shadow-[#C9A96A]/30 hover:brightness-110"
+          >
+            {{ isAuthenticated ? t('home.goToDashboard') : t('home.cta.button') }}
+            <Icon name="arrowRight" size="md" :stroke-width="2" />
+          </router-link>
+        </div>
+      </section>
     </main>
 
     <!-- Footer -->
-    <footer class="relative z-10 border-t border-gray-200/50 px-6 py-8 dark:border-dark-800/50">
+    <footer class="relative border-t border-[#12141A]/5 px-6 py-8 dark:border-white/5">
       <div
-        class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center sm:flex-row sm:text-left"
+        class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left"
       >
-        <p class="text-sm text-gray-500 dark:text-dark-400">
+        <p class="text-sm text-[#12141A]/50 dark:text-[#F3F1EA]/50">
           &copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}
         </p>
         <div class="flex items-center gap-4">
@@ -475,7 +497,7 @@
             :href="docUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
+            class="text-sm text-[#12141A]/50 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/50 dark:hover:text-[#F3F1EA]"
           >
             {{ t('home.docs') }}
           </a>
@@ -483,7 +505,7 @@
             :href="githubUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
+            class="text-sm text-[#12141A]/50 transition-colors hover:text-[#12141A] dark:text-[#F3F1EA]/50 dark:hover:text-[#F3F1EA]"
           >
             GitHub
           </a>
@@ -508,14 +530,69 @@ const authStore = useAuthStore()
 const appStore = useAppStore()
 
 // Site settings - directly from appStore (already initialized from injected config)
-const siteName = computed(() => appStore.cachedPublicSettings?.site_name || appStore.siteName || 'Sub2API')
+const siteName = computed(() => appStore.cachedPublicSettings?.site_name || appStore.siteName || '凉薄Ai')
 const siteLogo = computed(() => sanitizeUrl(appStore.cachedPublicSettings?.site_logo || appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
-const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'AI API Gateway Platform')
+const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || '一个密钥，畅用所有 AI 模型')
 const docUrl = computed(() => sanitizeUrl(appStore.cachedPublicSettings?.doc_url || appStore.docUrl || ''))
 const homeContent = computed(() => appStore.cachedPublicSettings?.home_content || '')
 const hasHomeContent = computed(() => homeContent.value.trim().length > 0)
 const compactHomeEnabled = computed(() => appStore.cachedPublicSettings?.compact_home_enabled === true)
 const modelPlazaEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.modelPlaza))
+
+// Dynamic providers: derive supported AI platforms from the public model plaza API
+interface ProviderCard {
+  name: string
+  letter: string
+  gradient: string
+}
+
+const providerMeta: Record<string, ProviderCard> = {
+  anthropic: { name: 'Claude', letter: 'C', gradient: 'from-orange-400 to-orange-600' },
+  openai: { name: 'GPT', letter: 'G', gradient: 'from-emerald-400 to-emerald-600' },
+  gemini: { name: 'Gemini', letter: 'G', gradient: 'from-sky-400 to-blue-600' },
+  antigravity: { name: 'Antigravity', letter: 'A', gradient: 'from-pink-400 to-rose-600' },
+  grok: { name: 'Grok', letter: 'G', gradient: 'from-slate-400 to-slate-600' },
+  openrouter: { name: 'OpenRouter', letter: 'O', gradient: 'from-indigo-400 to-violet-600' },
+}
+
+const defaultProviders: ProviderCard[] = [
+  providerMeta.anthropic,
+  providerMeta.openai,
+  providerMeta.gemini,
+  providerMeta.antigravity,
+]
+
+const dynamicProviders = ref<ProviderCard[]>([])
+const displayProviders = computed(() =>
+  dynamicProviders.value.length > 0 ? dynamicProviders.value : defaultProviders,
+)
+
+async function loadProviders() {
+  if (!modelPlazaEnabled.value || typeof fetch !== 'function') return
+  try {
+    const res = await fetch('/api/v1/model-plaza')
+    if (!res.ok) return
+    const payload = await res.json()
+    const groups = payload?.data?.groups ?? payload?.groups ?? []
+    if (!Array.isArray(groups) || groups.length === 0) return
+    const platforms = Array.from(
+      new Set(
+        groups
+          .map((g: { platform?: string }) => g?.platform)
+          .filter((platform: string | undefined): platform is string => Boolean(platform)),
+      ),
+    )
+    dynamicProviders.value = platforms.map((platform: string) =>
+      providerMeta[platform] ?? {
+        name: platform.charAt(0).toUpperCase() + platform.slice(1),
+        letter: platform.charAt(0).toUpperCase(),
+        gradient: 'from-[#C9A96A] to-[#8B6F3E]',
+      },
+    )
+  } catch {
+    // Network or parse failure: keep the static provider list
+  }
+}
 
 // Check if homeContent is a URL (for iframe display)
 const isHomeContentUrl = computed(() => {
@@ -527,7 +604,7 @@ const isHomeContentUrl = computed(() => {
 const isDark = ref(document.documentElement.classList.contains('dark'))
 
 // GitHub URL
-const githubUrl = 'https://github.com/Wei-Shaw/sub2api'
+const githubUrl = 'https://github.com/InsaneUZI/LiangBoAi'
 
 // Auth state
 const isAuthenticated = computed(() => authStore.isAuthenticated)
@@ -538,13 +615,7 @@ const showModelPlazaEntry = computed(
   () => modelPlazaEnabled.value && (isAuthenticated.value || !modelPlazaRequiresAuth.value),
 )
 const isAdmin = computed(() => authStore.isAdmin)
-const dashboardPath = computed(() => isAdmin.value ? '/admin/dashboard' : '/dashboard')
-const userInitial = computed(() => {
-  const user = authStore.user
-  if (!user || !user.email) return ''
-  return user.email.charAt(0).toUpperCase()
-})
-
+const dashboardPath = computed(() => (isAdmin.value ? '/admin/dashboard' : '/dashboard'))
 // Current year for footer
 const currentYear = computed(() => new Date().getFullYear())
 
@@ -560,7 +631,7 @@ function initTheme() {
   const savedTheme = localStorage.getItem('theme')
   if (
     savedTheme === 'dark' ||
-    (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    !savedTheme
   ) {
     isDark.value = true
     document.documentElement.classList.add('dark')
@@ -577,10 +648,54 @@ onMounted(() => {
   if (!appStore.publicSettingsLoaded) {
     appStore.fetchPublicSettings()
   }
+
+  loadProviders()
 })
 </script>
 
 <style scoped>
+/* Aurora background */
+.aurora {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(640px circle at 15% 15%, rgba(59, 130, 246, 0.1), transparent 55%),
+    radial-gradient(640px circle at 85% 10%, rgba(168, 85, 247, 0.08), transparent 55%),
+    radial-gradient(720px circle at 50% 0%, rgba(201, 169, 106, 0.12), transparent 60%);
+  filter: blur(48px);
+}
+
+:global(.dark) .aurora {
+  background:
+    radial-gradient(640px circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 55%),
+    radial-gradient(640px circle at 85% 10%, rgba(168, 85, 247, 0.12), transparent 55%),
+    radial-gradient(720px circle at 50% 0%, rgba(201, 169, 106, 0.14), transparent 60%);
+}
+
+/* Grid overlay */
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(18, 20, 26, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 20, 26, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 100%);
+}
+
+:global(.dark) .grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(243, 241, 234, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 241, 234, 0.05) 1px, transparent 1px);
+}
+
+/* Gold rule divider */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(201, 169, 106, 0.55), transparent);
+}
+
 /* Terminal Container */
 .terminal-container {
   position: relative;
@@ -628,9 +743,11 @@ onMounted(() => {
 .btn-close {
   background: #ef4444;
 }
+
 .btn-minimize {
   background: #eab308;
 }
+
 .btn-maximize {
   background: #22c55e;
 }
@@ -664,12 +781,15 @@ onMounted(() => {
 .line-1 {
   animation-delay: 0.3s;
 }
+
 .line-2 {
   animation-delay: 1s;
 }
+
 .line-3 {
   animation-delay: 1.8s;
 }
+
 .line-4 {
   animation-delay: 2.5s;
 }
@@ -689,19 +809,24 @@ onMounted(() => {
   color: #22c55e;
   font-weight: bold;
 }
+
 .code-cmd {
   color: #38bdf8;
 }
+
 .code-flag {
   color: #a78bfa;
 }
+
 .code-url {
   color: #14b8a6;
 }
+
 .code-comment {
   color: #64748b;
   font-style: italic;
 }
+
 .code-success {
   color: #22c55e;
   background: rgba(34, 197, 94, 0.15);
@@ -709,6 +834,7 @@ onMounted(() => {
   border-radius: 4px;
   font-weight: 600;
 }
+
 .code-response {
   color: #fbbf24;
 }
@@ -733,12 +859,50 @@ onMounted(() => {
   }
 }
 
+/* Floating chip */
+.floating-chip {
+  position: absolute;
+  bottom: -18px;
+  left: -22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  font-family: ui-monospace, 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #4ade80;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  animation: chip-float 4s ease-in-out infinite;
+}
+
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+@keyframes chip-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 /* Dark mode adjustments */
-:deep(.dark) .terminal-window {
+:global(.dark) .terminal-window {
   box-shadow:
     0 25px 50px -12px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(20, 184, 166, 0.2),
-    0 0 40px rgba(20, 184, 166, 0.1),
+    0 0 0 1px rgba(201, 169, 106, 0.2),
+    0 0 40px rgba(201, 169, 106, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 </style>

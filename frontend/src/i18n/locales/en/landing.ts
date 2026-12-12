@@ -192,8 +192,8 @@ export default {
 
   // Setup Wizard
   setup: {
-    title: 'Sub2API Setup',
-    description: 'Configure your Sub2API instance',
+    title: '凉薄Ai Setup',
+    description: 'Configure your 凉薄Ai instance',
     database: {
       title: 'Database Configuration',
       description: 'Connect to your PostgreSQL database',
